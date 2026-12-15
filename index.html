@@ -214,12 +214,6 @@
             text-wrap: balance;
         }
 
-        .byline {
-            font-size: 0.75rem;
-            font-weight: 500;
-            color: var(--muted);
-            white-space: nowrap;
-        }
 
         /* 署名與頁尾的「大佬群」按鈕：看起來是文字，觸控範圍用 ::after 撐到 44px */
         .teams-link {
@@ -244,6 +238,43 @@
 
         .teams-link:hover {
             text-decoration-style: solid;
+        }
+
+        /* 標題旁的署名徽章：深青底、雙層金框、皇冠（淺色/深色模式相同，文字對比 10.8:1 以上） */
+        .teams-link.byline {
+            display: inline-flex;
+            align-items: center;
+            align-self: center;
+            gap: 6px;
+            min-height: 30px;
+            padding: 3px 11px 3px 9px;
+            border: 1.5px solid #d9a441;
+            border-radius: 10px;
+            background: linear-gradient(#0d3a44, #072730);
+            box-shadow: inset 0 0 0 2px #05202a, inset 0 0 0 3px rgba(217, 164, 65, 0.45);
+            color: #fdf0cf;
+            font-size: 0.8125rem;
+            font-weight: 700;
+            line-height: 1.3;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: border-color 0.15s ease, filter 0.15s ease;
+        }
+
+        .teams-link.byline:hover {
+            border-color: #ffd766;
+            filter: brightness(1.15);
+        }
+
+        .teams-link.byline:active {
+            filter: brightness(0.92);
+        }
+
+        .byline svg {
+            flex: none;
+            width: 1.25em;
+            height: 1.25em;
+            fill: #f6b51e;
         }
 
         footer .teams-link {
@@ -1514,7 +1545,10 @@
                 <div>
                     <div class="title-row">
                         <h1 data-i18n="appTitle">活動道具能量換算器</h1>
-                        <button type="button" class="byline teams-link" aria-haspopup="dialog" data-i18n="madeBy">© 由 大佬群 製作</button>
+                        <button type="button" class="byline teams-link" aria-haspopup="dialog">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 1.5 7.5 7.5 11 12 4l4.5 7 6-3.5L21 17zM3.5 18.5h17V21h-17z" /></svg>
+                            <span data-i18n="madeBy">大佬群製作</span>
+                        </button>
                     </div>
                     <p data-i18n="appSubtitle">把剩餘的活動道具換算成能量，預估你下一週會被分到哪一組。</p>
                 </div>
@@ -1730,7 +1764,7 @@
                 pageTitle: "Coin Master 活動道具能量換算器",
                 languageLabel: "語言",
                 appTitle: "活動道具能量換算器",
-                madeBy: "© 由 大佬群 製作",
+                madeBy: "大佬群製作",
                 appSubtitle: "把剩餘的活動道具換算成能量，預估你下一週會被分到哪一組。",
                 stepChip1: "填基礎能量",
                 stepChip2: "填剩餘道具",
@@ -1793,7 +1827,7 @@
                 pageTitle: "Coin Master Event Item Energy Calculator",
                 languageLabel: "Language",
                 appTitle: "Event Item Energy Calculator",
-                madeBy: "© Made by 大佬群",
+                madeBy: "Made by 大佬群",
                 appSubtitle: "Convert your leftover event items into energy and estimate which group you'll be placed in next week.",
                 stepChip1: "Enter base energy",
                 stepChip2: "Enter leftover items",
@@ -1856,7 +1890,7 @@
                 pageTitle: "Công cụ quy đổi năng lượng vật phẩm Coin Master",
                 languageLabel: "Ngôn ngữ",
                 appTitle: "Quy đổi năng lượng vật phẩm sự kiện",
-                madeBy: "© Thực hiện bởi 大佬群",
+                madeBy: "Thực hiện bởi 大佬群",
                 appSubtitle: "Quy đổi vật phẩm sự kiện còn lại thành năng lượng và dự đoán nhóm của bạn tuần sau.",
                 stepChip1: "Nhập năng lượng cơ bản",
                 stepChip2: "Nhập vật phẩm còn lại",
@@ -1919,7 +1953,7 @@
                 pageTitle: "Coin Master イベントアイテム エネルギー換算ツール",
                 languageLabel: "言語",
                 appTitle: "イベントアイテム エネルギー換算ツール",
-                madeBy: "© 大佬群 制作",
+                madeBy: "大佬群制作",
                 appSubtitle: "残りのイベントアイテムをエネルギーに換算し、来週どのグループに入るかを予測します。",
                 stepChip1: "基本エネルギーを入力",
                 stepChip2: "残りアイテムを入力",
@@ -1982,7 +2016,7 @@
                 pageTitle: "Coin Master 이벤트 아이템 에너지 계산기",
                 languageLabel: "언어",
                 appTitle: "이벤트 아이템 에너지 계산기",
-                madeBy: "© 大佬群 제작",
+                madeBy: "大佬群 제작",
                 appSubtitle: "남은 이벤트 아이템을 에너지로 환산하고 다음 주에 배정될 그룹을 예측합니다.",
                 stepChip1: "기본 에너지 입력",
                 stepChip2: "남은 아이템 입력",
@@ -2045,7 +2079,7 @@
                 pageTitle: "เครื่องคำนวณพลังงานไอเทมกิจกรรม Coin Master",
                 languageLabel: "ภาษา",
                 appTitle: "เครื่องคำนวณ​พลังงาน​ไอเทม​กิจกรรม",
-                madeBy: "© จัดทำโดย 大佬群",
+                madeBy: "จัดทำโดย 大佬群",
                 appSubtitle: "แปลงไอเทมกิจกรรมที่เหลือเป็นพลังงาน และคาดการณ์กลุ่มของคุณในสัปดาห์หน้า",
                 stepChip1: "กรอก​พลังงาน​พื้นฐาน",
                 stepChip2: "กรอก​ไอเทม​ที่เหลือ",
@@ -2108,7 +2142,7 @@
                 pageTitle: "Kalkulator Energi Item Event Coin Master",
                 languageLabel: "Bahasa",
                 appTitle: "Kalkulator Energi Item Event",
-                madeBy: "© Dibuat oleh 大佬群",
+                madeBy: "Dibuat oleh 大佬群",
                 appSubtitle: "Ubah sisa item event menjadi energi dan perkirakan grupmu minggu depan.",
                 stepChip1: "Isi energi dasar",
                 stepChip2: "Isi sisa item",
@@ -2171,7 +2205,7 @@
                 pageTitle: "Calculadora de energía de objetos de evento de Coin Master",
                 languageLabel: "Idioma",
                 appTitle: "Calculadora de energía de objetos de evento",
-                madeBy: "© Hecho por 大佬群",
+                madeBy: "Hecho por 大佬群",
                 appSubtitle: "Convierte tus objetos de evento sobrantes en energía y estima en qué grupo estarás la próxima semana.",
                 stepChip1: "Energía base",
                 stepChip2: "Objetos sobrantes",
@@ -2234,7 +2268,7 @@
                 pageTitle: "Calculadora de energia de itens de evento do Coin Master",
                 languageLabel: "Idioma",
                 appTitle: "Calculadora de energia de itens de evento",
-                madeBy: "© Feito por 大佬群",
+                madeBy: "Feito por 大佬群",
                 appSubtitle: "Converta seus itens de evento restantes em energia e estime em qual grupo você ficará na próxima semana.",
                 stepChip1: "Energia base",
                 stepChip2: "Itens restantes",
