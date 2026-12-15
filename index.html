@@ -221,6 +221,37 @@
             white-space: nowrap;
         }
 
+        /* 署名與頁尾的「大佬群」按鈕：看起來是文字，觸控範圍用 ::after 撐到 44px */
+        .teams-link {
+            position: relative;
+            padding: 0;
+            border: 0;
+            background: none;
+            font-family: inherit;
+            line-height: inherit;
+            cursor: pointer;
+            text-decoration: underline dotted;
+            text-underline-offset: 3px;
+        }
+
+        .teams-link::after {
+            content: "";
+            position: absolute;
+            inset: 50% -6px auto;
+            height: 44px;
+            translate: 0 -50%;
+        }
+
+        .teams-link:hover {
+            text-decoration-style: solid;
+        }
+
+        footer .teams-link {
+            font-size: inherit;
+            font-weight: 700;
+            color: var(--gold-ink);
+        }
+
         .brand p {
             margin: 4px 0 0;
             color: var(--ink-2);
@@ -1197,6 +1228,228 @@
             }
         }
 
+        /* ---------- 開場動畫 ---------- */
+        .splash {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at 50% 45%, #22347f, #0b1228 70%);
+            cursor: pointer;
+            animation: splashOut 0.4s ease-in 1s forwards;
+        }
+
+        .splash img {
+            width: min(78vw, 62vh, 460px);
+            height: auto;
+            animation: splashIn 0.45s ease-out both;
+        }
+
+        @keyframes splashIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+        }
+
+        @keyframes splashOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        /* ---------- 大佬群視窗：Logo 是為深底設計的，淺色/深色模式都用深藍底 ---------- */
+        .mk {
+            --vh: 100vh;
+            /* 圖片區固定為正方形：切換隊伍時視窗高度不變，切換列不會跑掉 */
+            --mk-size: min(496px, calc(100vw - 36px), calc(var(--vh) - 170px));
+            --focus: var(--capsule);
+            width: min(520px, calc(100vw - 12px));
+            max-width: none;
+            max-height: calc(var(--vh) - 12px);
+            padding: 0;
+            border: 1px solid var(--night-line);
+            border-radius: var(--r-sheet);
+            overflow: hidden;
+            overscroll-behavior: contain;
+            background: radial-gradient(circle at 50% 45%, #22347f, #0b1228 75%);
+            color: var(--on-night);
+        }
+
+        @supports (height: 100dvh) {
+            .mk {
+                --vh: 100dvh;
+            }
+        }
+
+        .mk[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mk::backdrop {
+            background: rgba(5, 8, 25, 0.7);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        .mk-head {
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 4px 0 16px;
+        }
+
+        .mk-head h2 {
+            margin: 0;
+            font-size: 1.0625rem;
+        }
+
+        .mk-close {
+            width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 50%;
+            background: none;
+            color: var(--on-night-muted);
+            font: inherit;
+            font-size: 1.125rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .mk-close:hover {
+            background: var(--night-line);
+            color: var(--on-night);
+        }
+
+        /* 一定要 1 1 auto：flex: 1 的起始高度是 0，iPhone Safari 會把內容壓扁 */
+        .mk-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            overscroll-behavior: contain;
+            padding: 0 11px 12px;
+        }
+
+        .mk-stage {
+            position: relative;
+            height: var(--mk-size);
+            display: grid;
+            place-items: center;
+        }
+
+        .mk-stage > img {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: min(var(--mk-size), calc(var(--vh) - 90px));
+            object-fit: contain;
+        }
+
+        .mk.is-team .mk-stage > img {
+            width: auto;
+            max-height: min(var(--mk-size), calc(var(--vh) - 170px));
+            border-radius: 12px;
+        }
+
+        /* 與 Logo 同大小、同中心的正方形，熱區百分比才會永遠對準 */
+        .mk-hots {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: var(--mk-size);
+            height: var(--mk-size);
+            pointer-events: none;
+        }
+
+        .mk.is-team .mk-hots {
+            display: none;
+        }
+
+        .mk-hots button {
+            position: absolute;
+            padding: 0;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            background: transparent;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .mk-hots button:focus-visible {
+            background: rgba(56, 200, 240, 0.22);
+            border-color: var(--capsule);
+        }
+
+        /* 觸控裝置點完會殘留 hover，只給有滑鼠的裝置 */
+        @media (hover: hover) {
+            .mk-hots button:hover {
+                background: rgba(56, 200, 240, 0.22);
+                border-color: var(--capsule);
+            }
+        }
+
+        .mk-hint {
+            margin: 4px 0 8px;
+            text-align: center;
+            font-size: 0.8125rem;
+            color: var(--on-night-muted);
+        }
+
+        .mk.is-team .mk-hint {
+            visibility: hidden;
+        }
+
+        .mk-tabs {
+            display: grid;
+            grid-template-columns: 1.15fr 0.8fr 0.85fr 1.45fr 1fr;
+            gap: 4px;
+        }
+
+        .mk-tabs button {
+            min-width: 0;
+            min-height: 44px;
+            padding: 0 2px;
+            border: 1px solid var(--night-line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--on-night);
+            font: inherit;
+            font-size: min(0.875rem, 3.8vw);
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .mk-tabs button:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .mk-tabs button[aria-selected="true"] {
+            border-color: transparent;
+            background: linear-gradient(#ffd766, #f6b51e);
+            color: #14213d;
+        }
+
+        .mk-tabs button:focus-visible {
+            outline-offset: -3px;
+        }
+
+        .mk-tabs button[aria-selected="true"]:focus-visible {
+            outline-color: #14213d;
+        }
+
+        @media (max-width: 360px) {
+            .mk-tabs button {
+                font-size: min(0.75rem, 3.8vw);
+            }
+        }
+
         /* 減少動態：只關掉位移與尺寸動畫，保留顏色/邊框的狀態過渡 */
         @media (prefers-reduced-motion: reduce) {
             .stack span,
@@ -1208,6 +1461,12 @@
 
             .progress::-webkit-progress-value {
                 transition: none;
+            }
+
+            /* 開場：直接出現、1 秒後直接消失 */
+            .splash,
+            .splash img {
+                animation-duration: 0.01s;
             }
         }
 
@@ -1235,6 +1494,19 @@
 </head>
 
 <body>
+    <!-- 開場動畫：寫在 HTML 最前面，避免先閃出網頁 -->
+    <div class="splash" id="splash" aria-hidden="true"><img src="mark.webp" alt="" width="480" height="480" fetchpriority="high"></div>
+    <script>
+        (() => {
+            const splash = document.getElementById("splash");
+            const remove = () => splash.remove();
+            // Logo 自己的 animationend 也會冒泡上來，只認覆蓋層本身的
+            splash.addEventListener("animationend", e => { if (e.target === splash) remove(); });
+            splash.addEventListener("click", remove);
+            setTimeout(remove, 1800);
+        })();
+    </script>
+
     <header class="topbar">
         <div class="topbar-inner">
             <div class="brand">
@@ -1242,7 +1514,7 @@
                 <div>
                     <div class="title-row">
                         <h1 data-i18n="appTitle">活動道具能量換算器</h1>
-                        <span class="byline" data-i18n="madeBy">© 由 大佬群CSL 製作</span>
+                        <button type="button" class="byline teams-link" aria-haspopup="dialog" data-i18n="madeBy">© 由 大佬群 製作</button>
                     </div>
                     <p data-i18n="appSubtitle">把剩餘的活動道具換算成能量，預估你下一週會被分到哪一組。</p>
                 </div>
@@ -1406,7 +1678,7 @@
     </div>
 
     <footer>
-        <p id="footerText"></p>
+        <p><span id="footerBefore"></span><button type="button" class="teams-link" aria-haspopup="dialog">大佬群</button><span id="footerAfter"></span></p>
         <p data-i18n="disclaimer">本工具為玩家自製的非官方輔助工具，與 Coin Master 及 Moon Active 無關，換算結果僅供參考。</p>
     </footer>
 
@@ -1424,13 +1696,41 @@
         <a href="#result" data-i18n="viewResult">看結果</a>
     </div>
 
+    <!-- 大佬群視窗：標題署名與頁尾的「大佬群」都會打開 -->
+    <dialog class="mk" id="mkDialog" closedby="any" aria-labelledby="mkTitle">
+        <div class="mk-head">
+            <h2 id="mkTitle">大佬群</h2>
+            <button type="button" class="mk-close" id="mkClose" data-i18n-aria-label="close" aria-label="關閉">✕</button>
+        </div>
+        <div class="mk-body">
+            <div class="mk-stage" id="mkStage" role="tabpanel" aria-labelledby="mkTab0">
+                <img id="mkImg" src="mark.webp" alt="大佬群" />
+                <!-- 熱區：量自 1024×1024 原始 Logo 的徽章範圍（換 Logo 要重量） -->
+                <div class="mk-hots">
+                    <button type="button" data-team="0" aria-label="CM大佬群" style="left:6.2%;top:12.4%;width:39.2%;height:20.6%"></button>
+                    <button type="button" data-team="1" aria-label="SOF大佬群" style="left:55.1%;top:12.3%;width:40.3%;height:20.0%"></button>
+                    <button type="button" data-team="2" aria-label="Gangster大佬群" style="left:1.7%;top:68.3%;width:47.5%;height:19.8%"></button>
+                    <button type="button" data-team="3" aria-label="CM.B大佬群" style="left:54.1%;top:68.2%;width:42.7%;height:19.4%"></button>
+                </div>
+            </div>
+            <p class="mk-hint" data-i18n="teamHint">點選隊伍查看</p>
+            <div class="mk-tabs" id="mkTabs" role="tablist" aria-labelledby="mkTitle">
+                <button type="button" role="tab" id="mkTab0" data-team="-1" aria-controls="mkStage" aria-selected="true">大佬群</button>
+                <button type="button" role="tab" id="mkTab1" data-team="0" aria-controls="mkStage" aria-selected="false" tabindex="-1">CM</button>
+                <button type="button" role="tab" id="mkTab2" data-team="1" aria-controls="mkStage" aria-selected="false" tabindex="-1">SOF</button>
+                <button type="button" role="tab" id="mkTab3" data-team="2" aria-controls="mkStage" aria-selected="false" tabindex="-1">Gangster</button>
+                <button type="button" role="tab" id="mkTab4" data-team="3" aria-controls="mkStage" aria-selected="false" tabindex="-1">CM.B</button>
+            </div>
+        </div>
+    </dialog>
+
     <script>
         const translations = {
             "zh-Hant": {
                 pageTitle: "Coin Master 活動道具能量換算器",
                 languageLabel: "語言",
                 appTitle: "活動道具能量換算器",
-                madeBy: "© 由 大佬群CSL 製作",
+                madeBy: "© 由 大佬群 製作",
                 appSubtitle: "把剩餘的活動道具換算成能量，預估你下一週會被分到哪一組。",
                 stepChip1: "填基礎能量",
                 stepChip2: "填剩餘道具",
@@ -1484,14 +1784,16 @@
                 topReached: "已在最高分組。",
                 noMatchingGroup: "不在區間內",
                 gapNotice: (total) => `總能量 <strong>${total}</strong> 落在兩個分組區間之間，表格沒有明確對應。`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "點選隊伍查看",
+                close: "關閉",
+                footer: (year) => `Copyright © ${year} 大佬群 製作`,
                 disclaimer: "本工具為玩家自製的非官方輔助工具，與 Coin Master 及 Moon Active 無關，換算結果僅供參考。"
             },
             en: {
                 pageTitle: "Coin Master Event Item Energy Calculator",
                 languageLabel: "Language",
                 appTitle: "Event Item Energy Calculator",
-                madeBy: "© Made by 大佬群CSL",
+                madeBy: "© Made by 大佬群",
                 appSubtitle: "Convert your leftover event items into energy and estimate which group you'll be placed in next week.",
                 stepChip1: "Enter base energy",
                 stepChip2: "Enter leftover items",
@@ -1545,14 +1847,16 @@
                 topReached: "You're already in the top group.",
                 noMatchingGroup: "Between ranges",
                 gapNotice: (total) => `Total energy <strong>${total}</strong> falls between two ranges in the table.`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "Tap a team to view it",
+                close: "Close",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Unofficial fan-made tool, not affiliated with Coin Master or Moon Active. Results are estimates."
             },
             vi: {
                 pageTitle: "Công cụ quy đổi năng lượng vật phẩm Coin Master",
                 languageLabel: "Ngôn ngữ",
                 appTitle: "Quy đổi năng lượng vật phẩm sự kiện",
-                madeBy: "© Thực hiện bởi 大佬群CSL",
+                madeBy: "© Thực hiện bởi 大佬群",
                 appSubtitle: "Quy đổi vật phẩm sự kiện còn lại thành năng lượng và dự đoán nhóm của bạn tuần sau.",
                 stepChip1: "Nhập năng lượng cơ bản",
                 stepChip2: "Nhập vật phẩm còn lại",
@@ -1606,14 +1910,16 @@
                 topReached: "Bạn đã ở nhóm cao nhất.",
                 noMatchingGroup: "Giữa hai khoảng",
                 gapNotice: (total) => `Tổng năng lượng <strong>${total}</strong> nằm giữa hai khoảng trong bảng.`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "Chạm vào một đội để xem",
+                close: "Đóng",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Công cụ không chính thức do người chơi tự làm, không liên quan đến Coin Master hay Moon Active. Kết quả chỉ mang tính tham khảo."
             },
             ja: {
                 pageTitle: "Coin Master イベントアイテム エネルギー換算ツール",
                 languageLabel: "言語",
                 appTitle: "イベントアイテム エネルギー換算ツール",
-                madeBy: "© 大佬群CSL 制作",
+                madeBy: "© 大佬群 制作",
                 appSubtitle: "残りのイベントアイテムをエネルギーに換算し、来週どのグループに入るかを予測します。",
                 stepChip1: "基本エネルギーを入力",
                 stepChip2: "残りアイテムを入力",
@@ -1667,14 +1973,16 @@
                 topReached: "すでに最上位グループです。",
                 noMatchingGroup: "範囲外",
                 gapNotice: (total) => `合計エネルギー <strong>${total}</strong> は表の 2 つの範囲の間にあります。`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "チームをタップして表示",
+                close: "閉じる",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "プレイヤー有志による非公式ツールで、Coin Master および Moon Active とは無関係です。結果は参考値です。"
             },
             ko: {
                 pageTitle: "Coin Master 이벤트 아이템 에너지 계산기",
                 languageLabel: "언어",
                 appTitle: "이벤트 아이템 에너지 계산기",
-                madeBy: "© 大佬群CSL 제작",
+                madeBy: "© 大佬群 제작",
                 appSubtitle: "남은 이벤트 아이템을 에너지로 환산하고 다음 주에 배정될 그룹을 예측합니다.",
                 stepChip1: "기본 에너지 입력",
                 stepChip2: "남은 아이템 입력",
@@ -1728,14 +2036,16 @@
                 topReached: "이미 최상위 그룹입니다.",
                 noMatchingGroup: "범위 밖",
                 gapNotice: (total) => `총 에너지 <strong>${total}</strong>은(는) 표의 두 범위 사이에 있습니다.`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "팀을 눌러 확인하세요",
+                close: "닫기",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "플레이어가 만든 비공식 도구이며 Coin Master 및 Moon Active와 관련이 없습니다. 결과는 참고용입니다."
             },
             th: {
                 pageTitle: "เครื่องคำนวณพลังงานไอเทมกิจกรรม Coin Master",
                 languageLabel: "ภาษา",
                 appTitle: "เครื่องคำนวณ​พลังงาน​ไอเทม​กิจกรรม",
-                madeBy: "© จัดทำโดย 大佬群CSL",
+                madeBy: "© จัดทำโดย 大佬群",
                 appSubtitle: "แปลงไอเทมกิจกรรมที่เหลือเป็นพลังงาน และคาดการณ์กลุ่มของคุณในสัปดาห์หน้า",
                 stepChip1: "กรอก​พลังงาน​พื้นฐาน",
                 stepChip2: "กรอก​ไอเทม​ที่เหลือ",
@@ -1789,14 +2099,16 @@
                 topReached: "คุณอยู่กลุ่มสูงสุดแล้ว",
                 noMatchingGroup: "อยู่นอกช่วง",
                 gapNotice: (total) => `พลังงานรวม <strong>${total}</strong> อยู่ระหว่างสองช่วงในตาราง`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "แตะที่\u200bทีม\u200bเพื่อดู",
+                close: "ปิด",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "เครื่องมือไม่เป็นทางการที่ผู้เล่นทำขึ้นเอง ไม่เกี่ยวข้องกับ Coin Master หรือ Moon Active ผลลัพธ์ใช้เพื่ออ้างอิงเท่านั้น"
             },
             id: {
                 pageTitle: "Kalkulator Energi Item Event Coin Master",
                 languageLabel: "Bahasa",
                 appTitle: "Kalkulator Energi Item Event",
-                madeBy: "© Dibuat oleh 大佬群CSL",
+                madeBy: "© Dibuat oleh 大佬群",
                 appSubtitle: "Ubah sisa item event menjadi energi dan perkirakan grupmu minggu depan.",
                 stepChip1: "Isi energi dasar",
                 stepChip2: "Isi sisa item",
@@ -1850,14 +2162,16 @@
                 topReached: "Kamu sudah di grup tertinggi.",
                 noMatchingGroup: "Di antara rentang",
                 gapNotice: (total) => `Total energi <strong>${total}</strong> berada di antara dua rentang dalam tabel.`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "Ketuk tim untuk melihat",
+                close: "Tutup",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Alat tidak resmi buatan pemain, tidak berafiliasi dengan Coin Master atau Moon Active. Hasil hanya perkiraan."
             },
             es: {
                 pageTitle: "Calculadora de energía de objetos de evento de Coin Master",
                 languageLabel: "Idioma",
                 appTitle: "Calculadora de energía de objetos de evento",
-                madeBy: "© Hecho por 大佬群CSL",
+                madeBy: "© Hecho por 大佬群",
                 appSubtitle: "Convierte tus objetos de evento sobrantes en energía y estima en qué grupo estarás la próxima semana.",
                 stepChip1: "Energía base",
                 stepChip2: "Objetos sobrantes",
@@ -1911,14 +2225,16 @@
                 topReached: "Ya estás en el grupo más alto.",
                 noMatchingGroup: "Entre rangos",
                 gapNotice: (total) => `La energía total <strong>${total}</strong> queda entre dos rangos de la tabla.`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "Toca un equipo para verlo",
+                close: "Cerrar",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Herramienta no oficial hecha por jugadores, sin relación con Coin Master ni Moon Active. Los resultados son estimaciones."
             },
             pt: {
                 pageTitle: "Calculadora de energia de itens de evento do Coin Master",
                 languageLabel: "Idioma",
                 appTitle: "Calculadora de energia de itens de evento",
-                madeBy: "© Feito por 大佬群CSL",
+                madeBy: "© Feito por 大佬群",
                 appSubtitle: "Converta seus itens de evento restantes em energia e estime em qual grupo você ficará na próxima semana.",
                 stepChip1: "Energia base",
                 stepChip2: "Itens restantes",
@@ -1972,7 +2288,9 @@
                 topReached: "Você já está no grupo mais alto.",
                 noMatchingGroup: "Entre faixas",
                 gapNotice: (total) => `A energia total <strong>${total}</strong> fica entre duas faixas da tabela.`,
-                footer: (year) => `Copyright © ${year} 大佬群CSL`,
+                teamHint: "Toque num time para ver",
+                close: "Fechar",
+                footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Ferramenta não oficial feita por jogadores, sem relação com Coin Master ou Moon Active. Os resultados são estimativas."
             }
         };
@@ -2092,7 +2410,10 @@
                 el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
             });
 
-            $("footerText").textContent = t("footer")(new Date().getFullYear());
+            // 「大佬群」在每個語言都不翻譯，頁尾以它為界拆開，中間是按鈕
+            const [before, after] = t("footer")(new Date().getFullYear()).split("大佬群");
+            $("footerBefore").textContent = before;
+            $("footerAfter").textContent = after;
             calculateAll();
         }
 
@@ -2467,12 +2788,88 @@
             observer.observe($("result"));
         }
 
+        /* ---------- 大佬群視窗 ---------- */
+        const teams = [
+            { name: "CM大佬群", src: "team-cm.webp" },
+            { name: "SOF大佬群", src: "team-sof.webp" },
+            { name: "Gangster大佬群", src: "team-gangster.webp" },
+            { name: "CM.B大佬群", src: "team-cmb.webp" }
+        ];
+
+        // i = -1 顯示 Logo，0～3 顯示對應隊伍
+        function showTeam(i) {
+            const view = teams[i] || { name: "大佬群", src: "mark.webp" };
+            $("mkImg").src = view.src;
+            $("mkImg").alt = view.name;
+            $("mkDialog").classList.toggle("is-team", i >= 0);
+            $("mkStage").setAttribute("aria-labelledby", `mkTab${i + 1}`);
+            $("mkTabs").querySelectorAll("button").forEach(tab => {
+                const selected = Number(tab.dataset.team) === i;
+                tab.setAttribute("aria-selected", selected);
+                tab.tabIndex = selected ? 0 : -1;
+            });
+        }
+
+        function bindTeams() {
+            const dialog = $("mkDialog");
+            const tabs = [...$("mkTabs").children];
+
+            document.querySelectorAll(".teams-link").forEach(btn =>
+                btn.addEventListener("click", () => {
+                    showTeam(-1);
+                    dialog.showModal();
+                }));
+            $("mkClose").addEventListener("click", () => dialog.close());
+            dialog.addEventListener("close", () => showTeam(-1));
+
+            dialog.addEventListener("click", e => {
+                const btn = e.target.closest("[data-team]");
+                if (!btn) return;
+                const i = Number(btn.dataset.team);
+                showTeam(i);
+                // 熱區隨即隱藏，把焦點交給對應的切換按鈕，鍵盤操作才不會中斷
+                tabs[i + 1].focus();
+            });
+
+            // 切換列：左右鍵、Home / End
+            $("mkTabs").addEventListener("keydown", e => {
+                const at = tabs.indexOf(document.activeElement);
+                const to = {
+                    ArrowLeft: (at + tabs.length - 1) % tabs.length,
+                    ArrowRight: (at + 1) % tabs.length,
+                    Home: 0,
+                    End: tabs.length - 1
+                }[e.key];
+                if (to === undefined) return;
+                e.preventDefault();
+                showTeam(to - 1);
+                tabs[to].focus();
+            });
+
+            // Safari 還不支援 closedby="any"：自己判斷點在背景上
+            if (!("closedBy" in HTMLDialogElement.prototype)) {
+                dialog.addEventListener("click", e => {
+                    if (e.target !== dialog) return;
+                    const r = dialog.getBoundingClientRect();
+                    const inside = e.clientX >= r.left && e.clientX <= r.right &&
+                        e.clientY >= r.top && e.clientY <= r.bottom;
+                    if (!inside) dialog.close();
+                });
+            }
+
+            // 網頁載入完再預先載入隊伍截圖，不跟主要內容搶頻寬
+            const preload = () => teams.forEach(team => { new Image().src = team.src; });
+            if (document.readyState === "complete") preload();
+            else window.addEventListener("load", preload, { once: true });
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             renderItems();
             restoreInputs();
             bindLanguageSwitcher();
             bindInputs();
             bindMobileBar();
+            bindTeams();
             applyI18n();
         });
     </script>

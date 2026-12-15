@@ -12,6 +12,7 @@ Coin Master 活動道具能量換算器：玩家輸入基本/額外能量與剩�
 - `index.html`：唯一頁面，HTML / CSS / JS 全部 inline
 - `manifest.webmanifest`：PWA 名稱、圖示、主題色（`#0f172a`）
 - `images/`：App 圖示與各道具圖示（檔名 = `items[].icon` + `.png`）、`total-energy-demo.png`（步驟 1 範例圖）、`energy.png`（能量圖示）
+- `mark.webp`（大佬群 Logo，480×480 透明）、`team-cm / team-sof / team-gangster / team-cmb.webp`（隊伍截圖）：與 `index.html` 同層
 - `.claude/launch.json`：本機預覽用的 `python -m http.server 5173`
 
 ## 本機預覽
@@ -39,6 +40,14 @@ python -m http.server 5173
 - 計算精度：道具能量相加後才 `Math.floor`，加總順序依 `items` 陣列順序（與舊版逐項相加一致）。
   例外：`roundUp: true` 的道具先各自 `Math.ceil`（失落魔藥單數瓶無條件進位）。
 
+## 開場動畫與大佬群視窗
+
+- `#splash` 是 `<body>` 第一個元素（先於 JS），動畫全用 CSS；`animationend`（限覆蓋層本身）、點擊、1.8 秒保險都會移除它。
+- `#mkDialog` 由所有 `.teams-link` 按鈕開啟（標題署名與頁尾）。`showTeam(i)`：-1 = Logo，0～3 = `teams[i]`。
+- 徽章熱區的百分比量自 1024×1024 原始 Logo，換 Logo 要重新量，並用 `elementFromPoint` 驗證四個徽章與正中央。
+- `.mk-body` 必須是 `flex: 1 1 auto`，寫成 `flex: 1` 在 iPhone Safari 會被壓扁。`closedby="any"` 有給 Safari 的 JS 備援。
+- `footer` 翻譯字串必須包含「大佬群」，JS 以它為界拆開放按鈕；隊伍名稱與「大佬群」不翻譯。
+
 ## 新增道具的步驟
 
 1. 圖示放到 `images/<icon>.png`
@@ -54,7 +63,7 @@ python -m http.server 5173
 視覺概念取材自遊戲的「能量膠囊」：
 - 招牌元素是結果面板裡的**能量膠囊分組量表**（`.meter` + `updateMeter()`）：分組由下（0）往上（1M），
   液面高度 = 目前分組 index + 在該組內的進度，金色刻度是你的位置。改 `groupRows` 時量表會自動跟著變。
-- 深藍 `--night` 只用在結果面板與手機底部結果列（整頁唯一的重色區塊）；輸入區是一整張紙（`.inputs`），
+- 深藍 `--night` 只用在結果面板與手機底部結果列（整頁唯一的重色區塊；開場與大佬群視窗是覆蓋層，另用深藍漸層襯 Logo）；輸入區是一整張紙（`.inputs`），
   三個段落用分隔線區隔，不要再拆成多張一樣的卡片。
 - 數字（預估分組、總能量、小計、分組表、步驟編號）用 Google Fonts「Baloo 2」（`--font-display`），
   內文用系統中日韓字型。離線時會退回系統字型。
@@ -65,10 +74,10 @@ python -m http.server 5173
 - 桌機（> 900px）：左側輸入、右側 sticky 結果面板。
 - 手機（≤ 900px）：單欄；底部固定結果列（總能量 + 預估分組 + 「看結果」），結果區進入畫面時自動隱藏。
 - **一種顏色只代表一種意思**（HIG `color.md`）：
-  - `--gold`：只用在「你的結果」（預估分組、目前所在組、進度條、主要動作按鈕）。
+  - `--gold`：只用在「你的結果」（預估分組、目前所在組、進度條、主要動作按鈕）。例外：大佬群視窗選中的切換鈕與頁尾「大佬群」。
   - `--c-base` / `--c-magic` / `--c-normal`：三種能量來源。區塊加上 `src-base` / `src-magic` / `src-normal` class，
     道具格填值後會用該來源色亮起，與結果面板的比例條、圖例對應。
-  - 署名「© 由 大佬群CSL 製作」是安靜的灰字，不要改回彩色徽章（branding 要讓位給內容）。
+  - 署名「© 由 大佬群 製作」是安靜的灰字按鈕（點狀底線，開啟大佬群視窗），不要改回彩色徽章（branding 要讓位給內容）。
 - 支援淺色/深色模式（`prefers-color-scheme`），所有顏色都是 `:root` token，新增顏色要同時給 light 與 dark 值，
   文字對比至少 4.5:1（token 旁的註解有算好的對比值）。另支援 `prefers-contrast: more` 與 `prefers-reduced-motion`。
 - 字級一律用 `rem`；iOS 會透過 `font: -apple-system-body` 跟隨系統文字大小。道具格用
