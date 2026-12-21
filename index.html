@@ -322,14 +322,20 @@
             border-color: var(--muted);
         }
 
+        .lang-code {
+            display: none;
+        }
+
         /* 步驟：真正的順序，可點擊跳到該區 */
         .steps-nav {
-            grid-column: 1 / -1;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 6px 16px 0;
         }
 
         .steps {
             list-style: none;
-            margin: 6px 0 0;
+            margin: 0;
             padding: 0;
             display: flex;
             flex-wrap: wrap;
@@ -541,12 +547,6 @@
             flex-wrap: wrap;
         }
 
-        .tag {
-            font-size: 0.75rem;
-            font-weight: 500;
-            color: var(--muted);
-        }
-
         .input {
             width: 100%;
             font: inherit;
@@ -679,6 +679,10 @@
             color: var(--muted);
             min-height: 1.4em;
             padding-left: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
         }
 
         .item.has-value .item-conv {
@@ -692,35 +696,62 @@
             margin: 14px 0 0;
         }
 
-        .actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 10px;
-            padding: 0 24px 22px;
+        /* 文字按鈕：外觀輕，觸控範圍用 ::after 撐到 44px */
+        .btn-text,
+        .demo-toggle {
+            position: relative;
+            font: inherit;
+            font-weight: 700;
+            border: 0;
+            background: none;
+            cursor: pointer;
         }
 
-        .btn-ghost {
-            font: inherit;
-            font-size: 0.875rem;
-            font-weight: 600;
-            min-height: 44px;
-            padding: 8px 18px;
-            border-radius: var(--r-pill);
+        .btn-text::after,
+        .demo-toggle::after {
+            content: "";
+            position: absolute;
+            inset: 50% -4px auto;
+            height: 44px;
+            translate: 0 -50%;
+        }
+
+        .btn-text {
+            flex: 0 0 auto;
+            padding: 5px 12px;
             border: 1.5px solid var(--line-strong);
-            background: transparent;
+            border-radius: var(--r-pill);
             color: var(--ink-2);
-            cursor: pointer;
+            font-size: 0.8125rem;
+            line-height: 1.3;
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
-        .btn-ghost:hover {
+        .btn-text:hover {
             border-color: var(--muted);
         }
 
-        .btn-ghost:active {
+        .btn-text:active {
             background: var(--paper-2);
+        }
+
+        /* 桌機空間夠，範例圖一直顯示，不需要開關 */
+        .demo-toggle {
+            display: none;
+        }
+
+        .toast {
+            position: fixed;
+            inset: auto 12px calc(24px + env(safe-area-inset-bottom));
+            z-index: 11;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .toast > * {
+            pointer-events: auto;
+            box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.5);
         }
 
         .undo-bar {
@@ -741,8 +772,8 @@
         .undo-bar button {
             font: inherit;
             font-weight: 700;
-            min-height: 36px;
-            padding: 4px 16px;
+            min-height: 44px;
+            padding: 4px 18px;
             border-radius: var(--r-pill);
             border: 0;
             background: var(--gold);
@@ -839,6 +870,23 @@
             color: var(--on-night-muted);
         }
 
+        .block-title:has(+ .block-note) {
+            margin-bottom: 0;
+        }
+
+        .block-note {
+            margin: 0 0 10px;
+            font-size: 0.75rem;
+            line-height: 1.35;
+            color: var(--on-night-muted);
+            text-wrap: pretty;
+        }
+
+        .result-col {
+            min-width: 0;
+            container-type: inline-size;
+        }
+
         /* breakdown */
         .stack {
             display: flex;
@@ -895,6 +943,7 @@
 
         .next strong {
             color: var(--on-night);
+            white-space: nowrap;
         }
 
         /* 原生 <progress>：螢幕閱讀器會讀出進度值 */
@@ -1034,6 +1083,45 @@
             white-space: nowrap;
         }
 
+        /* 結果分成左右兩欄時（手機），欄寬不夠：圖例的數字換到標籤下方，「你在這」改成箭頭 */
+        @container (max-width: 14rem) {
+            .legend li {
+                display: grid;
+                grid-template-columns: 10px minmax(0, 1fr);
+                gap: 0 8px;
+                font-size: 0.8125rem;
+                line-height: 1.35;
+            }
+
+            .legend strong {
+                grid-column: 2;
+                font-size: 0.9375rem;
+            }
+
+            .ladder li {
+                padding-inline: 8px;
+            }
+
+            .ladder .here {
+                padding: 0;
+                background: none;
+            }
+
+            .ladder .here span {
+                position: absolute;
+                clip-path: inset(50%);
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+            }
+
+            .ladder .here::before {
+                content: "◀" / "";
+                font-size: 0.6875rem;
+                color: var(--gold);
+            }
+        }
+
         /* ---------- Footer ---------- */
         footer {
             max-width: 1180px;
@@ -1054,9 +1142,236 @@
             display: none;
         }
 
+        /* ---------- 手機與平板直式（≤ 900px）：單欄，目標是少滑動 ---------- */
         @media (max-width: 900px) {
+            /* 跳轉與鍵盤焦點都要避開頂端步驟列與底部結果列 */
+            html {
+                scroll-padding: calc(3.25rem + 14px + env(safe-area-inset-top)) 0 calc(5rem + env(safe-area-inset-bottom));
+            }
+
+            .panel,
+            .result {
+                scroll-margin-top: 0;
+            }
+
             .layout {
                 grid-template-columns: minmax(0, 1fr);
+                gap: 14px;
+            }
+
+            /* 步驟列吸附在頂端：從任何位置點一下就到 */
+            .steps-nav {
+                position: sticky;
+                top: 0;
+                z-index: 9;
+                padding: 6px 16px;
+                padding-top: max(6px, env(safe-area-inset-top));
+                background: color-mix(in oklab, var(--sky) 92%, transparent);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+
+            .steps {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .steps a {
+                justify-content: center;
+                gap: 4px;
+                min-height: 44px;
+                padding: 4px 5px;
+                /* 常駐元件的字級用 vw 封頂：系統文字放很大時也不會被裁切 */
+                font-size: min(0.8125rem, 4.2vw);
+                line-height: 1.2;
+            }
+
+            .steps a[aria-current] {
+                border-color: var(--ink);
+                box-shadow: inset 0 0 0 1px var(--ink);
+                color: var(--ink);
+            }
+
+            .steps b {
+                width: max(20px, 1.6em);
+                height: max(20px, 1.6em);
+                font-size: 1em;
+            }
+
+            .page {
+                padding-top: 6px;
+            }
+
+            /* 範例圖：可收合 */
+            .demo-toggle {
+                display: inline;
+                padding: 0;
+                color: var(--c-base-ink);
+                white-space: nowrap;
+            }
+
+            .demo-toggle::before {
+                content: "";
+                display: inline-block;
+                width: 0.4em;
+                height: 0.4em;
+                margin-inline: 2px 6px;
+                border: solid currentColor;
+                border-width: 0 2px 2px 0;
+                transform: translateY(-0.2em) rotate(45deg);
+            }
+
+            .demo-toggle[aria-expanded="true"]::before {
+                transform: translateY(0.05em) rotate(225deg);
+            }
+
+            .demo {
+                padding: 8px;
+                margin-bottom: 12px;
+            }
+
+            .demo.is-collapsed {
+                display: none;
+            }
+
+            .demo img {
+                max-width: 300px;
+            }
+
+            .base-grid {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+                gap: 10px;
+            }
+
+            .field {
+                gap: 4px;
+            }
+
+            /* 道具：一列一個（圖示｜名稱＋比例＋換算｜輸入框），長名稱不必換行 */
+            .panel {
+                container-type: inline-size;
+            }
+
+            .items {
+                grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+                gap: 0 24px;
+            }
+
+            .item {
+                display: grid;
+                grid-template: "icon name name input" auto
+                               "icon rate conv input" auto / 30px auto minmax(0, 1fr) 7rem;
+                align-content: center;
+                align-items: center;
+                gap: 0 10px;
+                min-height: 51px;
+                padding: 3px 0;
+                border: 0;
+                border-bottom: 1px solid var(--line);
+                border-radius: 0;
+                background: none;
+            }
+
+            .item.has-value {
+                border-color: var(--line);
+                background: none;
+            }
+
+            .item-label,
+            .item-text {
+                display: contents;
+            }
+
+            .item-label > img {
+                grid-area: icon;
+                width: 30px;
+                height: 30px;
+            }
+
+            .item-name {
+                grid-area: name;
+                align-self: end;
+                cursor: pointer;
+            }
+
+            .item-rate {
+                grid-area: rate;
+                align-self: start;
+            }
+
+            .item-conv {
+                grid-area: conv;
+                align-self: start;
+                justify-self: end;
+                min-height: 0;
+                padding: 0;
+                visibility: hidden;
+                line-height: 1.4;
+            }
+
+            .item.has-value .item-conv {
+                visibility: visible;
+            }
+
+            .item .input {
+                grid-area: input;
+                padding-inline: 14px 8px;
+            }
+
+            .item .input::placeholder {
+                font-size: 0.875rem;
+            }
+
+            .item.has-value .input {
+                border-color: var(--src);
+                background: color-mix(in oklab, var(--src) 8%, var(--paper));
+            }
+
+            .input-tip {
+                margin-top: 8px;
+            }
+
+            /* 小手機：換算結果自成一行，只有填了才佔高度 */
+            @container (max-width: 18rem) {
+                .item {
+                    grid-template: "icon name input" auto
+                                   "icon rate input" auto
+                                   "icon conv input" auto / 28px minmax(0, 1fr) 6.5rem;
+                    gap: 0 8px;
+                }
+
+                .item-conv {
+                    display: none;
+                    justify-self: start;
+                }
+
+                .item.has-value .item-conv {
+                    display: inline-flex;
+                }
+            }
+
+            /* 系統文字放很大時：輸入框換到下一行 */
+            @container (max-width: 14rem) {
+                .panel-head {
+                    flex-wrap: wrap;
+                }
+
+                .panel-head h2 {
+                    flex: 1 1 calc(100% - 4rem);
+                }
+
+                .item {
+                    grid-template: "icon name" auto
+                                   "icon rate" auto
+                                   "icon conv" auto
+                                   "input input" auto / 30px minmax(0, 1fr);
+                    padding: 8px 0;
+                }
+
+                .item .input {
+                    margin-top: 4px;
+                }
             }
 
             .result {
@@ -1065,12 +1380,91 @@
                 overflow: visible;
             }
 
-            .items {
-                grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+            /* 分組與總能量並排，寬度不夠時自動換行 */
+            .result-hero {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: end;
+                gap: 0 12px;
             }
 
-            body {
-                padding-bottom: calc(84px + env(safe-area-inset-bottom));
+            .eyebrow {
+                flex: 1 0 100%;
+            }
+
+            .group-big {
+                flex: 1 1 auto;
+                margin: 0;
+                font-size: 1.75rem;
+                line-height: 1.25;
+            }
+
+            .group-big.is-empty {
+                font-size: 1.5rem;
+            }
+
+            .hero-total {
+                flex: 1 1 auto;
+                margin-top: 4px;
+                padding: 6px 10px 8px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+            }
+
+            .hero-total > span {
+                font-size: 0.75rem;
+            }
+
+            .hero-total strong {
+                font-size: 1.25rem;
+                gap: 5px;
+                white-space: nowrap;
+            }
+
+            .hero-total strong img {
+                width: 18px;
+                height: 18px;
+            }
+
+            .result-body {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.75rem, 40%)), 1fr));
+                gap: 14px;
+            }
+
+            .next {
+                grid-column: 1 / -1;
+            }
+
+            .progress {
+                margin-top: 6px;
+            }
+
+            .block-title {
+                margin-bottom: 8px;
+            }
+
+            .meter-wrap {
+                grid-template-columns: 18px minmax(0, 1fr);
+                gap: 8px;
+            }
+
+            .ladder {
+                gap: 0;
+            }
+
+            .ladder li {
+                min-height: 24px;
+                padding-block: 0;
+            }
+
+            footer {
+                padding-block: 4px calc(16px + env(safe-area-inset-bottom));
+                font-size: 0.75rem;
+            }
+
+            .toast {
+                bottom: calc(5rem + env(safe-area-inset-bottom));
             }
 
             .mbar {
@@ -1081,8 +1475,8 @@
                 bottom: 0;
                 z-index: 10;
                 align-items: center;
-                gap: 12px;
-                padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+                gap: clamp(10px, 3.7vw, 16px);
+                padding: 9px 12px calc(9px + env(safe-area-inset-bottom)) 16px;
                 background: var(--night);
                 color: var(--on-night);
                 box-shadow: 0 -8px 24px -8px rgba(0, 0, 0, 0.35);
@@ -1108,11 +1502,12 @@
                 display: flex;
                 flex-direction: column;
                 min-width: 0;
-                flex: 1 1 0;
+                flex: 1 1 auto;
             }
 
+            /* 字級用 vw 封頂，小螢幕或放大文字時數字仍完整顯示 */
             .mbar-cell span {
-                font-size: 0.75rem;
+                font-size: min(0.75rem, 3.6vw);
                 color: var(--on-night-muted);
                 white-space: nowrap;
                 overflow: hidden;
@@ -1121,7 +1516,7 @@
 
             .mbar-cell strong {
                 font-family: var(--font-display);
-                font-size: 1.3125rem;
+                font-size: min(1.3125rem, 5.6vw);
                 font-weight: 800;
                 line-height: 1.15;
                 white-space: nowrap;
@@ -1139,12 +1534,12 @@
                 min-height: 44px;
                 display: inline-flex;
                 align-items: center;
-                padding: 0 18px;
+                padding: 0 clamp(12px, 4.2vw, 18px);
                 border-radius: var(--r-pill);
                 background: var(--gold);
                 color: #14213d;
                 font-weight: 800;
-                font-size: 0.875rem;
+                font-size: min(0.875rem, 4vw);
                 text-decoration: none;
                 white-space: nowrap;
             }
@@ -1154,54 +1549,120 @@
             }
         }
 
+        /* 橫放的手機高度很小：步驟列不吸附，把空間留給內容 */
+        @media (max-width: 900px) and (max-height: 480px) {
+            html {
+                scroll-padding-top: 8px;
+            }
+
+            .steps-nav {
+                position: static;
+            }
+        }
+
         @media (max-width: 640px) {
             .topbar {
-                padding: 14px 12px 4px;
-                padding-top: max(14px, env(safe-area-inset-top));
+                padding: 10px 12px 2px;
+                padding-top: max(10px, env(safe-area-inset-top));
             }
 
             .topbar-inner {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 12px;
+                gap: 8px;
             }
 
-            .lang {
-                grid-row: 1;
-                justify-content: flex-end;
+            /* 標題＋署名｜語言 一列，說明文字在下方佔滿寬度 */
+            .brand {
+                display: contents;
             }
 
-            .brand img {
-                width: 44px;
-                height: 44px;
+            .brand > img {
+                display: none;
+            }
+
+            .brand > div {
+                display: contents;
+            }
+
+            .title-row {
+                grid-column: 1;
+                gap: 6px 10px;
+                align-items: center;
+                align-self: center;
+            }
+
+            .brand h1 {
+                font-size: 1.1875rem;
+            }
+
+            .teams-link.byline {
+                white-space: normal;
+                text-align: start;
             }
 
             .brand p {
-                font-size: 0.875rem;
+                grid-column: 1 / -1;
+                grid-row: 2;
+                margin: 0;
+                font-size: 0.8125rem;
+                line-height: 1.4;
             }
 
-            .steps {
-                display: grid;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 6px;
+            .lang {
+                position: relative;
+                align-self: start;
+                border: 1px solid var(--line-strong);
+                border-radius: var(--r-pill);
+                background: var(--paper);
             }
 
-            .steps a {
-                font-size: 0.75rem;
-                line-height: 1.25;
-                gap: 6px;
-                min-height: 44px;
-                padding: 5px 8px 5px 5px;
-                border-radius: 14px;
+            .lang label {
+                position: absolute;
+                clip-path: inset(50%);
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
             }
 
-            .steps b {
-                width: max(22px, 1.8em);
-                height: max(22px, 1.8em);
-                font-size: 0.75rem;
+            .lang-code {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                min-height: 42px;
+                padding: 0 12px 0 10px;
+                font-size: 0.8125rem;
+                font-weight: 700;
+                color: var(--ink-2);
+            }
+
+            .lang-code svg {
+                width: 18px;
+                height: 18px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.8;
+            }
+
+            .lang select {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                padding: 0;
+                font-size: 1rem;
+                opacity: 0;
+            }
+
+            .lang:focus-within {
+                outline: 3px solid var(--focus);
+                outline-offset: 2px;
+            }
+
+            .steps-nav {
+                padding-inline: 12px;
             }
 
             .page {
-                padding: 12px 12px 24px;
+                padding: 6px 12px 12px;
             }
 
             .inputs,
@@ -1210,52 +1671,60 @@
             }
 
             .panel {
-                padding: 18px 14px 18px;
+                padding: 14px;
             }
 
             .panel-desc {
-                margin-left: 0;
+                margin: 0 0 10px;
+                font-size: 0.8125rem;
             }
 
             .panel-head {
-                gap: 10px;
+                gap: 8px;
+            }
+
+            .step-no {
+                width: max(26px, 1.8em);
+                height: max(26px, 1.8em);
             }
 
             .panel-head h2 {
                 font-size: 1.0625rem;
             }
 
-            .actions {
-                padding: 0 14px 18px;
+            .panel-head + .items {
+                margin-top: 4px;
             }
 
-            .items {
-                gap: 8px;
+            #step2 .panel-desc {
+                margin-bottom: 2px;
             }
 
-            .item {
-                padding: 10px;
+            .item:last-child {
+                border-bottom-color: transparent;
             }
 
-            .item-label {
-                gap: 8px;
-            }
-
-            .item-label > img {
-                width: 30px;
-                height: 30px;
-            }
-
-            .item-name {
-                font-size: 0.8125rem;
+            /* 小計：色塊＋數字已經夠清楚，文字只留給螢幕閱讀器 */
+            .subtotal-label {
+                position: absolute;
+                clip-path: inset(50%);
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
             }
 
             .result-hero {
-                padding: 20px 16px 16px;
+                padding: 14px 14px 10px;
             }
 
             .result-body {
-                padding: 4px 16px 20px;
+                padding: 0 14px 16px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .steps a {
+                font-size: 0.75rem;
             }
         }
 
@@ -1556,6 +2025,10 @@
 
             <div class="lang">
                 <label for="languageSelect" data-i18n="languageLabel">語言</label>
+                <span class="lang-code" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5.4 5 12.6 0 18M12 3c-5 5.4-5 12.6 0 18" /></svg>
+                    <span id="langCode">中文</span>
+                </span>
                 <select id="languageSelect">
                     <option value="zh-Hant">中文</option>
                     <option value="en">English</option>
@@ -1568,17 +2041,18 @@
                     <option value="pt">Português</option>
                 </select>
             </div>
-
-            <nav class="steps-nav" data-i18n-aria-label="stepsLabel" aria-label="步驟">
-                <!-- role="list"：Safari 會拿掉 list-style:none + flex/grid 清單的清單語意 -->
-                <ol class="steps" role="list">
-                    <li><a href="#step1"><b>1</b><span data-i18n="stepChip1">填基礎能量</span></a></li>
-                    <li><a href="#step2"><b>2</b><span data-i18n="stepChip2">填剩餘道具</span></a></li>
-                    <li><a href="#result"><b>3</b><span data-i18n="stepChip3">看預估分組</span></a></li>
-                </ol>
-            </nav>
         </div>
     </header>
+
+    <!-- 步驟導覽：放在 header 外面，手機版才能一直吸附在頂端 -->
+    <nav class="steps-nav" data-i18n-aria-label="stepsLabel" aria-label="步驟">
+        <!-- role="list"：Safari 會拿掉 list-style:none + flex/grid 清單的清單語意 -->
+        <ol class="steps" role="list" id="steps">
+            <li><a href="#step1"><b>1</b><span data-i18n="stepChip1">基礎能量</span></a></li>
+            <li><a href="#step2"><b>2</b><span data-i18n="stepChip2">剩餘道具</span></a></li>
+            <li><a href="#result"><b>3</b><span data-i18n="stepChip3">預估分組</span></a></li>
+        </ol>
+    </nav>
 
     <div class="page">
         <main class="layout">
@@ -1588,10 +2062,13 @@
                     <div class="panel-head">
                         <span class="step-no">1</span>
                         <h2 id="step1Title" data-i18n="baseEnergySection">基礎能量</h2>
+                        <button type="button" class="btn-text" id="resetBtn" data-i18n="resetAll">清除全部</button>
                     </div>
-                    <p class="panel-desc" data-i18n="baseEnergyDesc">對照下圖，填入遊戲畫面上的兩個數字。</p>
+                    <p class="panel-desc"><span id="baseDesc" data-i18n="baseEnergyDesc">填入遊戲畫面上的兩個數字（限整數）。</span>
+                        <button type="button" class="demo-toggle" id="demoToggle" aria-expanded="true"
+                            aria-controls="demoBox" data-i18n="showDemo">看範例圖</button></p>
 
-                    <div class="demo">
+                    <div class="demo" id="demoBox">
                         <img src="images/total-energy-demo.png" width="568" height="164"
                             data-i18n-alt="demoAlt" alt="遊戲畫面中基本能量與額外能量的位置" />
                     </div>
@@ -1601,10 +2078,9 @@
                         <div class="field">
                             <label class="field-label" for="baseEnergy">
                                 <span data-i18n="baseEnergy">基本能量</span>
-                                <span class="tag" data-i18n="integerOnly">限整數</span>
                             </label>
                             <div class="input-wrap">
-                                <input class="input" id="baseEnergy" type="text" inputmode="numeric"
+                                <input class="input" id="baseEnergy" type="text" aria-describedby="baseDesc" inputmode="numeric"
                                     enterkeyhint="next" autocomplete="off" placeholder="0" />
                                 <img class="unit" src="images/energy.png" alt="" width="24" height="24" />
                             </div>
@@ -1613,10 +2089,9 @@
                         <div class="field">
                             <label class="field-label" for="extraEnergy">
                                 <span data-i18n="extraEnergy">額外能量</span>
-                                <span class="tag" data-i18n="integerOnly">限整數</span>
                             </label>
                             <div class="input-wrap">
-                                <input class="input" id="extraEnergy" type="text" inputmode="numeric"
+                                <input class="input" id="extraEnergy" type="text" aria-describedby="baseDesc" inputmode="numeric"
                                     enterkeyhint="next" autocomplete="off" placeholder="0" />
                                 <img class="unit" src="images/energy.png" alt="" width="24" height="24" />
                             </div>
@@ -1628,13 +2103,13 @@
                 <section class="panel src-magic" id="step2" aria-labelledby="step2Title">
                     <div class="panel-head">
                         <span class="step-no">2</span>
-                        <h2 id="step2Title" data-i18n="magicKingdomSection">魔法王國剩餘道具</h2>
-                        <span class="subtotal"><i class="src-dot"></i><span data-i18n="subtotal">小計</span>
+                        <h2 id="step2Title" data-i18n="magicKingdomSection">魔法王國道具</h2>
+                        <span class="subtotal"><i class="src-dot"></i><span class="subtotal-label" data-i18n="subtotal">小計</span>
                             <strong class="num" id="magicSubtotal">0</strong></span>
                     </div>
-                    <p class="panel-desc" data-i18n="itemsDesc">沒有的道具留空即可，每格下方會即時顯示換算後的能量。</p>
+                    <p class="panel-desc" data-i18n="itemsDesc">填入剩餘數量即時換算，沒有的留空。</p>
                     <div class="items" id="magicItems"></div>
-                    <p class="input-tip" data-i18n="potionTip">藥水數量很大時，可以輸入 500k 或 1.2M。</p>
+                    <p class="input-tip" data-i18n="potionTip">藥水數量大時，可輸入 500k 或 1.2M。</p>
                 </section>
 
                 <!-- 步驟 2：一般活動道具 -->
@@ -1642,28 +2117,17 @@
                     <div class="panel-head">
                         <span class="step-no">2</span>
                         <h2 id="step2bTitle" data-i18n="normalItemsSection">一般活動道具</h2>
-                        <span class="subtotal"><i class="src-dot"></i><span data-i18n="subtotal">小計</span>
+                        <span class="subtotal"><i class="src-dot"></i><span class="subtotal-label" data-i18n="subtotal">小計</span>
                             <strong class="num" id="normalSubtotal">0</strong></span>
                     </div>
                     <div class="items" id="normalItems"></div>
                 </section>
-
-                <div class="actions">
-                    <!-- live region 要先存在於 DOM，內容出現時才會被朗讀 -->
-                    <div role="status">
-                        <div class="undo-bar" id="undoBar" hidden>
-                            <span data-i18n="cleared">已清除所有欄位</span>
-                            <button type="button" id="undoBtn" data-i18n="undo">復原</button>
-                        </div>
-                    </div>
-                    <button type="button" class="btn-ghost" id="resetBtn" data-i18n="resetAll">清除全部</button>
-                </div>
             </div>
 
             <!-- 步驟 3：結果 -->
             <aside class="result" id="result" aria-labelledby="resultTitle">
                 <div class="result-hero" aria-live="polite">
-                    <h2 class="eyebrow" id="resultTitle" data-i18n="nextGroupTitle">下一週預估分組</h2>
+                    <h2 class="eyebrow" id="resultTitle" data-i18n="nextGroupTitle">下週預估分組</h2>
                     <p class="group-big num is-empty" id="nextGroupText">—</p>
 
                     <div class="hero-total">
@@ -1674,7 +2138,12 @@
                 </div>
 
                 <div class="result-body">
-                    <div>
+                    <div class="next">
+                        <div id="nextText"></div>
+                        <progress class="progress" id="progressBar" max="1" value="0" aria-labelledby="nextText" hidden></progress>
+                    </div>
+
+                    <div class="result-col">
                         <h3 class="block-title" data-i18n="breakdownTitle">能量來源</h3>
                         <div class="stack" aria-hidden="true">
                             <span id="barBase" class="src-base" style="width:0"></span>
@@ -1683,24 +2152,20 @@
                         </div>
                         <ul class="legend" role="list">
                             <li class="src-base"><i></i><span class="lbl"
-                                    data-i18n="basePlusExtraEnergy">基本 + 額外能量</span><strong class="num"
+                                    data-i18n="basePlusExtraEnergy">基本 + 額外</span><strong class="num"
                                     id="baseExtraText">0</strong></li>
                             <li class="src-magic"><i></i><span class="lbl"
-                                    data-i18n="magicKingdomShort">魔法王國道具</span><strong class="num"
+                                    data-i18n="magicKingdomSection">魔法王國道具</span><strong class="num"
                                     id="magicText">0</strong></li>
                             <li class="src-normal"><i></i><span class="lbl"
-                                    data-i18n="normalItemsShort">一般活動道具</span><strong class="num"
+                                    data-i18n="normalItemsSection">一般活動道具</span><strong class="num"
                                     id="normalText">0</strong></li>
                         </ul>
                     </div>
 
-                    <div class="next">
-                        <div id="nextText"></div>
-                        <progress class="progress" id="progressBar" max="1" value="0" aria-labelledby="nextText" hidden></progress>
-                    </div>
-
-                    <div>
-                        <h3 class="block-title" data-i18n="groupTableTitle">分組對照表（新活動前所剩能量）</h3>
+                    <div class="result-col">
+                        <h3 class="block-title" data-i18n="groupTableTitle">分組對照表</h3>
+                        <p class="block-note" data-i18n="groupTableNote">新活動前所剩能量</p>
                         <div class="meter-wrap">
                             <div class="meter" aria-hidden="true"><span class="meter-fill" id="meterFill" data-empty></span></div>
                             <ol class="ladder num" id="ladder" role="list"></ol>
@@ -1713,7 +2178,7 @@
 
     <footer>
         <p><span id="footerBefore"></span><button type="button" class="teams-link" aria-haspopup="dialog">大佬群</button><span id="footerAfter"></span></p>
-        <p data-i18n="disclaimer">本工具為玩家自製的非官方輔助工具，與 Coin Master 及 Moon Active 無關，換算結果僅供參考。</p>
+        <p data-i18n="disclaimer">玩家自製的非官方工具，與 Coin Master 及 Moon Active 無關，結果僅供參考。</p>
     </footer>
 
     <!-- 手機版：固定在底部的結果列 -->
@@ -1724,10 +2189,19 @@
             <strong class="num" id="mobileTotalEnergyText">0</strong>
         </div>
         <div class="mbar-cell group">
-            <span data-i18n="nextGroupTitle">下一週預估分組</span>
+            <span data-i18n="nextGroupShort">預估分組</span>
             <strong class="num" id="mobileNextGroupText">—</strong>
         </div>
         <a href="#result" data-i18n="viewResult">看結果</a>
+    </div>
+
+    <!-- 清除後的「復原」提示：浮在畫面底部，不管捲到哪都看得到。
+         live region 要先存在於 DOM，內容出現時才會被朗讀 -->
+    <div class="toast" role="status">
+        <div class="undo-bar" id="undoBar" hidden>
+            <span data-i18n="cleared">已清除所有欄位</span>
+            <button type="button" id="undoBtn" data-i18n="undo">復原</button>
+        </div>
     </div>
 
     <!-- 大佬群視窗：標題署名與頁尾的「大佬群」都會打開 -->
@@ -1765,22 +2239,20 @@
                 languageLabel: "語言",
                 appTitle: "活動道具能量換算器",
                 madeBy: "大佬群製作",
-                appSubtitle: "把剩餘的活動道具換算成能量，預估你下一週會被分到哪一組。",
-                stepChip1: "填基礎能量",
-                stepChip2: "填剩餘道具",
-                stepChip3: "看預估分組",
+                appSubtitle: "用剩餘的活動道具換算能量，預估下週分組。",
+                stepChip1: "基礎能量",
+                stepChip2: "剩餘道具",
+                stepChip3: "預估分組",
                 baseEnergySection: "基礎能量",
-                baseEnergyDesc: "對照下圖，填入遊戲畫面上的兩個數字。",
+                baseEnergyDesc: "填入遊戲畫面上的兩個數字（限整數）。",
+                showDemo: "看範例圖",
                 baseEnergy: "基本能量",
                 extraEnergy: "額外能量",
-                integerOnly: "限整數",
                 energyUnit: "能量",
-                magicKingdomSection: "魔法王國剩餘道具",
+                magicKingdomSection: "魔法王國道具",
                 normalItemsSection: "一般活動道具",
-                magicKingdomShort: "魔法王國道具",
-                normalItemsShort: "一般活動道具",
-                itemsDesc: "沒有的道具留空即可，每格下方會即時顯示換算後的能量。",
-                potionTip: "藥水數量很大時，可以輸入 500k 或 1.2M。",
+                itemsDesc: "填入剩餘數量即時換算，沒有的留空。",
+                potionTip: "藥水數量大時，可輸入 500k 或 1.2M。",
                 subtotal: "小計",
                 resetAll: "清除全部",
                 cleared: "已清除所有欄位",
@@ -1804,46 +2276,46 @@
                 lostPuzzle: "失落拼圖",
                 stepsLabel: "步驟",
                 demoAlt: "遊戲畫面中基本能量與額外能量的位置",
-                decimalPlaceholder: "例：500k、1.2M",
+                decimalPlaceholder: "例：500k",
                 playerTotalEnergy: "玩家總能量",
-                nextGroupTitle: "下一週預估分組",
+                nextGroupTitle: "下週預估分組",
+                nextGroupShort: "預估分組",
                 breakdownTitle: "能量來源",
-                basePlusExtraEnergy: "基本 + 額外能量",
-                groupTableTitle: "分組對照表（新活動前所剩能量）",
+                basePlusExtraEnergy: "基本 + 額外",
+                groupTableTitle: "分組對照表",
+                groupTableNote: "新活動前所剩能量",
                 youAreHere: "你在這",
                 topRange: "1M 以上",
                 viewResult: "看結果",
-                emptyHint: "從步驟 1 開始填寫，結果會即時更新。",
-                nextNeed: (need, group) => `再 <strong>${need}</strong> 能量會進入下一組 <strong>${group}</strong>`,
+                emptyHint: "從步驟 1 開始填，結果會即時更新。",
+                nextNeed: (need, group) => `再 <strong>${need}</strong> 能量進入下一組 <strong>${group}</strong>`,
                 topReached: "已在最高分組。",
                 noMatchingGroup: "不在區間內",
-                gapNotice: (total) => `總能量 <strong>${total}</strong> 落在兩個分組區間之間，表格沒有明確對應。`,
+                gapNotice: (total) => `總能量 <strong>${total}</strong> 落在兩個分組區間之間，沒有明確對應。`,
                 teamHint: "點選隊伍查看",
                 close: "關閉",
                 footer: (year) => `Copyright © ${year} 大佬群 製作`,
-                disclaimer: "本工具為玩家自製的非官方輔助工具，與 Coin Master 及 Moon Active 無關，換算結果僅供參考。"
+                disclaimer: "玩家自製的非官方工具，與 Coin Master 及 Moon Active 無關，結果僅供參考。"
             },
             en: {
                 pageTitle: "Coin Master Event Item Energy Calculator",
                 languageLabel: "Language",
-                appTitle: "Event Item Energy Calculator",
+                appTitle: "Item Energy Calculator",
                 madeBy: "Made by 大佬群",
-                appSubtitle: "Convert your leftover event items into energy and estimate which group you'll be placed in next week.",
-                stepChip1: "Enter base energy",
-                stepChip2: "Enter leftover items",
-                stepChip3: "See your group",
+                appSubtitle: "Convert leftover items and predict next week's group.",
+                stepChip1: "Energy",
+                stepChip2: "Items",
+                stepChip3: "Group",
                 baseEnergySection: "Base Energy",
-                baseEnergyDesc: "Match the picture below and enter the two numbers shown in the game.",
+                baseEnergyDesc: "Enter both in-game whole numbers.",
+                showDemo: "Example",
                 baseEnergy: "Base Energy",
                 extraEnergy: "Extra Energy",
-                integerOnly: "Whole numbers",
                 energyUnit: "Energy",
-                magicKingdomSection: "Magic Kingdom Leftover Items",
+                magicKingdomSection: "Magic Kingdom Items",
                 normalItemsSection: "Regular Event Items",
-                magicKingdomShort: "Magic Kingdom items",
-                normalItemsShort: "Regular event items",
-                itemsDesc: "Leave items you don't have blank. Each box shows its converted energy live.",
-                potionTip: "For large potion counts you can type 500k or 1.2M.",
+                itemsDesc: "Enter what you have left; leave the rest blank.",
+                potionTip: "For large potion counts, type 500k or 1.2M.",
                 subtotal: "Subtotal",
                 resetAll: "Clear all",
                 cleared: "All fields cleared",
@@ -1867,16 +2339,18 @@
                 lostPuzzle: "Lost Puzzle",
                 stepsLabel: "Steps",
                 demoAlt: "Where base energy and extra energy appear in the game",
-                decimalPlaceholder: "e.g. 500k, 1.2M",
+                decimalPlaceholder: "e.g. 500k",
                 playerTotalEnergy: "Total Energy",
-                nextGroupTitle: "Estimated Group Next Week",
-                breakdownTitle: "Where your energy comes from",
-                basePlusExtraEnergy: "Base + extra energy",
-                groupTableTitle: "Group table (energy before new event)",
+                nextGroupTitle: "Estimated group next week",
+                nextGroupShort: "Est. group",
+                breakdownTitle: "Energy sources",
+                basePlusExtraEnergy: "Base + extra",
+                groupTableTitle: "Group table",
+                groupTableNote: "Energy left before the new event",
                 youAreHere: "You",
                 topRange: "1M+",
                 viewResult: "Result",
-                emptyHint: "Start with step 1 — the result updates as you type.",
+                emptyHint: "Start with step 1. Results update as you type.",
                 nextNeed: (need, group) => `<strong>${need}</strong> more energy moves you to the next group <strong>${group}</strong>`,
                 topReached: "You're already in the top group.",
                 noMatchingGroup: "Between ranges",
@@ -1889,24 +2363,22 @@
             vi: {
                 pageTitle: "Công cụ quy đổi năng lượng vật phẩm Coin Master",
                 languageLabel: "Ngôn ngữ",
-                appTitle: "Quy đổi năng lượng vật phẩm sự kiện",
-                madeBy: "Thực hiện bởi 大佬群",
-                appSubtitle: "Quy đổi vật phẩm sự kiện còn lại thành năng lượng và dự đoán nhóm của bạn tuần sau.",
-                stepChip1: "Nhập năng lượng cơ bản",
-                stepChip2: "Nhập vật phẩm còn lại",
-                stepChip3: "Xem nhóm dự kiến",
+                appTitle: "Quy đổi năng lượng",
+                madeBy: "Tạo bởi 大佬群",
+                appSubtitle: "Đổi vật phẩm còn lại, dự đoán nhóm tuần sau.",
+                stepChip1: "Năng lượng",
+                stepChip2: "Vật phẩm",
+                stepChip3: "Nhóm",
                 baseEnergySection: "Năng lượng cơ bản",
-                baseEnergyDesc: "Đối chiếu hình bên dưới và nhập hai con số trên màn hình game.",
+                baseEnergyDesc: "Nhập hai số nguyên hiển thị trong game.",
+                showDemo: "Xem mẫu",
                 baseEnergy: "Năng lượng cơ bản",
                 extraEnergy: "Năng lượng thêm",
-                integerOnly: "Chỉ số nguyên",
                 energyUnit: "Năng lượng",
-                magicKingdomSection: "Vật phẩm còn lại của Vương quốc phép thuật",
-                normalItemsSection: "Vật phẩm sự kiện thường",
-                magicKingdomShort: "Vương quốc phép thuật",
-                normalItemsShort: "Vật phẩm thường",
-                itemsDesc: "Bỏ trống vật phẩm bạn không có. Mỗi ô hiển thị năng lượng quy đổi ngay lập tức.",
-                potionTip: "Số thuốc lớn có thể nhập 500k hoặc 1.2M.",
+                magicKingdomSection: "Vương quốc phép thuật",
+                normalItemsSection: "Sự kiện thường",
+                itemsDesc: "Nhập số vật phẩm còn lại, không có thì bỏ trống.",
+                potionTip: "Thuốc số lượng lớn: nhập 500k hoặc 1.2M.",
                 subtotal: "Tạm tính",
                 resetAll: "Xóa tất cả",
                 cleared: "Đã xóa tất cả",
@@ -1918,7 +2390,7 @@
                 bomb: "Bom",
                 cannon: "Pháo",
                 cookie: "Bánh quy đường mòn",
-                caveKey: "Chìa khóa hang động",
+                caveKey: "Chìa khóa hang",
                 wealthHammer: "Búa kho báu",
                 mergeLightning: "Tia sét hợp nhất",
                 cosmicCoin: "Xu vũ trụ",
@@ -1926,53 +2398,53 @@
                 bossCoin: "Xu Boss",
                 farmCoin: "Xu nông trại",
                 avalancheCoin: "Xu tuyết lở",
-                lostPotion: "Thuốc Thất Lạc",
-                lostPuzzle: "Mảnh Ghép Thất Lạc",
+                lostPotion: "Thuốc thất lạc",
+                lostPuzzle: "Mảnh ghép thất lạc",
                 stepsLabel: "Các bước",
                 demoAlt: "Vị trí năng lượng cơ bản và năng lượng thêm trong game",
-                decimalPlaceholder: "VD: 500k, 1.2M",
+                decimalPlaceholder: "VD: 500k",
                 playerTotalEnergy: "Tổng năng lượng",
                 nextGroupTitle: "Nhóm dự kiến tuần sau",
+                nextGroupShort: "Nhóm dự kiến",
                 breakdownTitle: "Nguồn năng lượng",
                 basePlusExtraEnergy: "Cơ bản + thêm",
-                groupTableTitle: "Bảng nhóm (năng lượng trước sự kiện mới)",
+                groupTableTitle: "Bảng nhóm",
+                groupTableNote: "Năng lượng còn lại trước sự kiện mới",
                 youAreHere: "Bạn",
-                topRange: "1M trở lên",
+                topRange: "1M+",
                 viewResult: "Kết quả",
-                emptyHint: "Bắt đầu từ bước 1 — kết quả cập nhật ngay khi bạn nhập.",
-                nextNeed: (need, group) => `Thêm <strong>${need}</strong> năng lượng sẽ lên nhóm <strong>${group}</strong>`,
+                emptyHint: "Bắt đầu từ bước 1, kết quả cập nhật ngay.",
+                nextNeed: (need, group) => `Thêm <strong>${need}</strong> năng lượng để lên nhóm <strong>${group}</strong>`,
                 topReached: "Bạn đã ở nhóm cao nhất.",
                 noMatchingGroup: "Giữa hai khoảng",
                 gapNotice: (total) => `Tổng năng lượng <strong>${total}</strong> nằm giữa hai khoảng trong bảng.`,
                 teamHint: "Chạm vào một đội để xem",
                 close: "Đóng",
                 footer: (year) => `Copyright © ${year} 大佬群`,
-                disclaimer: "Công cụ không chính thức do người chơi tự làm, không liên quan đến Coin Master hay Moon Active. Kết quả chỉ mang tính tham khảo."
+                disclaimer: "Công cụ không chính thức do người chơi làm, không liên quan đến Coin Master hay Moon Active. Kết quả chỉ để tham khảo."
             },
             ja: {
                 pageTitle: "Coin Master イベントアイテム エネルギー換算ツール",
                 languageLabel: "言語",
-                appTitle: "イベントアイテム エネルギー換算ツール",
+                appTitle: "アイテムエネルギー換算",
                 madeBy: "大佬群制作",
-                appSubtitle: "残りのイベントアイテムをエネルギーに換算し、来週どのグループに入るかを予測します。",
-                stepChip1: "基本エネルギーを入力",
-                stepChip2: "残りアイテムを入力",
-                stepChip3: "予測グループを確認",
+                appSubtitle: "残りアイテムを換算し、来週のグループを予測。",
+                stepChip1: "エネルギー",
+                stepChip2: "アイテム",
+                stepChip3: "グループ",
                 baseEnergySection: "基本エネルギー",
-                baseEnergyDesc: "下の画像を参考に、ゲーム画面の 2 つの数字を入力してください。",
+                baseEnergyDesc: "ゲーム画面の 2 つの整数を入力。",
+                showDemo: "例を見る",
                 baseEnergy: "基本エネルギー",
                 extraEnergy: "追加エネルギー",
-                integerOnly: "整数のみ",
                 energyUnit: "エネルギー",
-                magicKingdomSection: "魔法王国の残りアイテム",
+                magicKingdomSection: "魔法王国アイテム",
                 normalItemsSection: "通常イベントアイテム",
-                magicKingdomShort: "魔法王国アイテム",
-                normalItemsShort: "通常イベントアイテム",
-                itemsDesc: "持っていないアイテムは空欄のままで OK。各欄の下に換算後のエネルギーが表示されます。",
-                potionTip: "ポーションの数が多い場合は 500k や 1.2M と入力できます。",
+                itemsDesc: "残りの数を入力。ないものは空欄で OK。",
+                potionTip: "数が多いポーションは 500k や 1.2M と入力可。",
                 subtotal: "小計",
                 resetAll: "すべてクリア",
-                cleared: "すべての欄をクリアしました",
+                cleared: "すべてクリアしました",
                 undo: "元に戻す",
                 bronzeKey: "銅の鍵",
                 goldKey: "金の鍵",
@@ -1992,50 +2464,50 @@
                 lostPotion: "失われた魔法薬",
                 lostPuzzle: "失われたパズル",
                 stepsLabel: "手順",
-                demoAlt: "ゲーム画面での基本エナジーと追加エナジーの位置",
-                decimalPlaceholder: "例：500k、1.2M",
+                demoAlt: "ゲーム画面での基本エネルギーと追加エネルギーの位置",
+                decimalPlaceholder: "例：500k",
                 playerTotalEnergy: "合計エネルギー",
                 nextGroupTitle: "来週の予測グループ",
+                nextGroupShort: "予測グループ",
                 breakdownTitle: "エネルギーの内訳",
-                basePlusExtraEnergy: "基本 + 追加エネルギー",
-                groupTableTitle: "グループ表（新イベント前の残りエネルギー）",
+                basePlusExtraEnergy: "基本 + 追加",
+                groupTableTitle: "グループ表",
+                groupTableNote: "新イベント前の残りエネルギー",
                 youAreHere: "現在",
                 topRange: "1M 以上",
                 viewResult: "結果",
-                emptyHint: "ステップ 1 から入力してください。結果はすぐに更新されます。",
-                nextNeed: (need, group) => `あと <strong>${need}</strong> エネルギーで次のグループ <strong>${group}</strong> に入ります`,
+                emptyHint: "ステップ 1 から入力すると、結果がすぐ更新されます。",
+                nextNeed: (need, group) => `あと <strong>${need}</strong> で次のグループ <strong>${group}</strong>`,
                 topReached: "すでに最上位グループです。",
                 noMatchingGroup: "範囲外",
-                gapNotice: (total) => `合計エネルギー <strong>${total}</strong> は表の 2 つの範囲の間にあります。`,
+                gapNotice: (total) => `合計 <strong>${total}</strong> は 2 つの範囲の間にあります。`,
                 teamHint: "チームをタップして表示",
                 close: "閉じる",
                 footer: (year) => `Copyright © ${year} 大佬群`,
-                disclaimer: "プレイヤー有志による非公式ツールで、Coin Master および Moon Active とは無関係です。結果は参考値です。"
+                disclaimer: "プレイヤー制作の非公式ツールです。Coin Master および Moon Active とは無関係で、結果は参考値です。"
             },
             ko: {
                 pageTitle: "Coin Master 이벤트 아이템 에너지 계산기",
                 languageLabel: "언어",
-                appTitle: "이벤트 아이템 에너지 계산기",
+                appTitle: "아이템 에너지 계산기",
                 madeBy: "大佬群 제작",
-                appSubtitle: "남은 이벤트 아이템을 에너지로 환산하고 다음 주에 배정될 그룹을 예측합니다.",
-                stepChip1: "기본 에너지 입력",
-                stepChip2: "남은 아이템 입력",
-                stepChip3: "예상 그룹 확인",
+                appSubtitle: "남은 이벤트 아이템을 환산해 다음 주 그룹을 예측합니다.",
+                stepChip1: "에너지",
+                stepChip2: "아이템",
+                stepChip3: "그룹",
                 baseEnergySection: "기본 에너지",
-                baseEnergyDesc: "아래 그림을 참고해 게임 화면의 두 숫자를 입력하세요.",
+                baseEnergyDesc: "게임 화면의 두 정수를 입력하세요.",
+                showDemo: "예시 보기",
                 baseEnergy: "기본 에너지",
                 extraEnergy: "추가 에너지",
-                integerOnly: "정수만",
                 energyUnit: "에너지",
-                magicKingdomSection: "마법 왕국 남은 아이템",
+                magicKingdomSection: "마법 왕국 아이템",
                 normalItemsSection: "일반 이벤트 아이템",
-                magicKingdomShort: "마법 왕국 아이템",
-                normalItemsShort: "일반 이벤트 아이템",
-                itemsDesc: "없는 아이템은 비워 두세요. 각 칸 아래에 환산된 에너지가 바로 표시됩니다.",
-                potionTip: "물약 수가 많으면 500k 또는 1.2M처럼 입력할 수 있습니다.",
+                itemsDesc: "남은 수량을 입력하고, 없으면 비워 두세요.",
+                potionTip: "물약이 많으면 500k, 1.2M처럼 입력하세요.",
                 subtotal: "소계",
                 resetAll: "모두 지우기",
-                cleared: "모든 칸을 지웠습니다",
+                cleared: "모두 지웠습니다",
                 undo: "실행 취소",
                 bronzeKey: "청동 열쇠",
                 goldKey: "황금 열쇠",
@@ -2056,46 +2528,46 @@
                 lostPuzzle: "잃어버린 퍼즐",
                 stepsLabel: "단계",
                 demoAlt: "게임 화면에서 기본 에너지와 추가 에너지의 위치",
-                decimalPlaceholder: "예: 500k, 1.2M",
+                decimalPlaceholder: "예: 500k",
                 playerTotalEnergy: "총 에너지",
                 nextGroupTitle: "다음 주 예상 그룹",
+                nextGroupShort: "예상 그룹",
                 breakdownTitle: "에너지 출처",
-                basePlusExtraEnergy: "기본 + 추가 에너지",
-                groupTableTitle: "그룹표 (새 이벤트 전 남은 에너지)",
+                basePlusExtraEnergy: "기본 + 추가",
+                groupTableTitle: "그룹표",
+                groupTableNote: "새 이벤트 전 남은 에너지",
                 youAreHere: "현재",
                 topRange: "1M 이상",
                 viewResult: "결과",
-                emptyHint: "1단계부터 입력하세요. 결과가 바로 업데이트됩니다.",
-                nextNeed: (need, group) => `에너지 <strong>${need}</strong> 더 있으면 다음 그룹 <strong>${group}</strong>(으)로 올라갑니다`,
+                emptyHint: "1단계부터 입력하면 결과가 바로 나옵니다.",
+                nextNeed: (need, group) => `다음 그룹 <strong>${group}</strong>까지 에너지 <strong>${need}</strong>`,
                 topReached: "이미 최상위 그룹입니다.",
                 noMatchingGroup: "범위 밖",
-                gapNotice: (total) => `총 에너지 <strong>${total}</strong>은(는) 표의 두 범위 사이에 있습니다.`,
+                gapNotice: (total) => `총 에너지 <strong>${total}</strong>은(는) 두 범위 사이에 있습니다.`,
                 teamHint: "팀을 눌러 확인하세요",
                 close: "닫기",
                 footer: (year) => `Copyright © ${year} 大佬群`,
-                disclaimer: "플레이어가 만든 비공식 도구이며 Coin Master 및 Moon Active와 관련이 없습니다. 결과는 참고용입니다."
+                disclaimer: "플레이어가 만든 비공식 도구로, Coin Master 및 Moon Active와 무관합니다. 결과는 참고용입니다."
             },
             th: {
                 pageTitle: "เครื่องคำนวณพลังงานไอเทมกิจกรรม Coin Master",
                 languageLabel: "ภาษา",
-                appTitle: "เครื่องคำนวณ​พลังงาน​ไอเทม​กิจกรรม",
-                madeBy: "จัดทำโดย 大佬群",
-                appSubtitle: "แปลงไอเทมกิจกรรมที่เหลือเป็นพลังงาน และคาดการณ์กลุ่มของคุณในสัปดาห์หน้า",
-                stepChip1: "กรอก​พลังงาน​พื้นฐาน",
-                stepChip2: "กรอก​ไอเทม​ที่เหลือ",
-                stepChip3: "ดู​กลุ่ม​ที่​คาดการณ์",
+                appTitle: "คำนวณ\u200bพลังงาน\u200bไอเทม",
+                madeBy: "โดย 大佬群",
+                appSubtitle: "แปลง\u200bไอเทม\u200bกิจกรรม\u200bที่เหลือ\u200bเป็น\u200bพลังงาน \u200bคาดการณ์\u200bกลุ่ม\u200bสัปดาห์หน้า",
+                stepChip1: "พลังงาน",
+                stepChip2: "ไอเทม",
+                stepChip3: "กลุ่ม",
                 baseEnergySection: "พลังงานพื้นฐาน",
-                baseEnergyDesc: "ดูภาพด้านล่าง แล้วกรอกตัวเลขสองตัวที่แสดงในเกม",
+                baseEnergyDesc: "กรอก\u200bตัวเลข\u200bสองตัว\u200bในเกม (\u200bจำนวนเต็ม\u200bเท่านั้น)",
+                showDemo: "ดูตัวอย่าง",
                 baseEnergy: "พลังงานพื้นฐาน",
                 extraEnergy: "พลังงานเพิ่มเติม",
-                integerOnly: "จำนวนเต็มเท่านั้น",
                 energyUnit: "พลังงาน",
-                magicKingdomSection: "ไอเทม​ที่เหลือ​ของ​อาณาจักร​เวทมนตร์",
-                normalItemsSection: "ไอเทมกิจกรรมทั่วไป",
-                magicKingdomShort: "อาณาจักรเวทมนตร์",
-                normalItemsShort: "ไอเทมทั่วไป",
-                itemsDesc: "ไอเทมที่ไม่มีให้เว้นว่างไว้ ใต้แต่ละช่องจะแสดงพลังงานที่แปลงแล้วทันที",
-                potionTip: "ถ้ายามีจำนวนมาก สามารถพิมพ์ 500k หรือ 1.2M ได้",
+                magicKingdomSection: "อาณาจักร\u200bเวทมนตร์",
+                normalItemsSection: "กิจกรรม\u200bทั่วไป",
+                itemsDesc: "กรอก\u200bจำนวน\u200bที่เหลือ \u200bไม่มี\u200bให้\u200bเว้นว่าง",
+                potionTip: "ยา\u200bจำนวนมาก\u200bพิมพ์ 500k หรือ 1.2M ได้",
                 subtotal: "รวมย่อย",
                 resetAll: "ล้างทั้งหมด",
                 cleared: "ล้างทุกช่องแล้ว",
@@ -2108,7 +2580,7 @@
                 cannon: "ปืนใหญ่",
                 cookie: "คุกกี้เส้นทาง",
                 caveKey: "กุญแจถ้ำ",
-                wealthHammer: "ค้อนแห่งความมั่งคั่ง",
+                wealthHammer: "ค้อน\u200bมั่งคั่ง",
                 mergeLightning: "สายฟ้ารวมร่าง",
                 cosmicCoin: "เหรียญจักรวาล",
                 shovel: "พลั่ว",
@@ -2119,46 +2591,46 @@
                 lostPuzzle: "จิ๊กซอว์​ที่​สาบสูญ",
                 stepsLabel: "ขั้นตอน",
                 demoAlt: "ตำแหน่ง​พลังงาน​พื้นฐาน​และ​พลังงาน​เพิ่มเติม​ใน​เกม",
-                decimalPlaceholder: "เช่น 500k, 1.2M",
+                decimalPlaceholder: "เช่น 500k",
                 playerTotalEnergy: "พลังงานรวม",
-                nextGroupTitle: "กลุ่มที่คาดการณ์สัปดาห์หน้า",
+                nextGroupTitle: "กลุ่ม\u200bที่คาดการณ์\u200bสัปดาห์หน้า",
+                nextGroupShort: "กลุ่มที่คาด",
                 breakdownTitle: "ที่มาของพลังงาน",
                 basePlusExtraEnergy: "พื้นฐาน + เพิ่มเติม",
-                groupTableTitle: "ตารางกลุ่ม (พลังงานที่เหลือก่อนกิจกรรมใหม่)",
+                groupTableTitle: "ตารางกลุ่ม",
+                groupTableNote: "พลังงาน\u200bที่เหลือ\u200bก่อน\u200bกิจกรรมใหม่",
                 youAreHere: "คุณ",
-                topRange: "1M ขึ้นไป",
-                viewResult: "ผลลัพธ์",
-                emptyHint: "เริ่มกรอกจากขั้นตอนที่ 1 ผลลัพธ์จะอัปเดตทันที",
-                nextNeed: (need, group) => `อีก <strong>${need}</strong> พลังงานจะขึ้นไปกลุ่มถัดไป <strong>${group}</strong>`,
+                topRange: "1M+",
+                viewResult: "ดูผล",
+                emptyHint: "เริ่ม\u200bจาก\u200bขั้นตอนที่ 1 \u200bผลลัพธ์\u200bอัปเดต\u200bทันที",
+                nextNeed: (need, group) => `อีก <strong>${need}</strong> พลังงานถึงกลุ่ม <strong>${group}</strong>`,
                 topReached: "คุณอยู่กลุ่มสูงสุดแล้ว",
                 noMatchingGroup: "อยู่นอกช่วง",
                 gapNotice: (total) => `พลังงานรวม <strong>${total}</strong> อยู่ระหว่างสองช่วงในตาราง`,
                 teamHint: "แตะที่\u200bทีม\u200bเพื่อดู",
                 close: "ปิด",
                 footer: (year) => `Copyright © ${year} 大佬群`,
-                disclaimer: "เครื่องมือไม่เป็นทางการที่ผู้เล่นทำขึ้นเอง ไม่เกี่ยวข้องกับ Coin Master หรือ Moon Active ผลลัพธ์ใช้เพื่ออ้างอิงเท่านั้น"
+                disclaimer: "เครื่องมือ\u200bไม่เป็นทางการ\u200bโดยผู้เล่น \u200bไม่เกี่ยวข้อง\u200bกับ Coin Master หรือ Moon Active \u200bผลลัพธ์\u200bใช้\u200bอ้างอิง\u200bเท่านั้น"
             },
             id: {
                 pageTitle: "Kalkulator Energi Item Event Coin Master",
                 languageLabel: "Bahasa",
-                appTitle: "Kalkulator Energi Item Event",
+                appTitle: "Kalkulator Energi Item",
                 madeBy: "Dibuat oleh 大佬群",
-                appSubtitle: "Ubah sisa item event menjadi energi dan perkirakan grupmu minggu depan.",
-                stepChip1: "Isi energi dasar",
-                stepChip2: "Isi sisa item",
-                stepChip3: "Lihat grup",
+                appSubtitle: "Konversi sisa item, perkirakan grup minggu depan.",
+                stepChip1: "Energi",
+                stepChip2: "Item",
+                stepChip3: "Grup",
                 baseEnergySection: "Energi Dasar",
-                baseEnergyDesc: "Lihat gambar di bawah, lalu isi dua angka yang tampil di game.",
+                baseEnergyDesc: "Isi dua bilangan bulat dari game.",
+                showDemo: "Contoh",
                 baseEnergy: "Energi Dasar",
                 extraEnergy: "Energi Tambahan",
-                integerOnly: "Bilangan bulat",
                 energyUnit: "Energi",
-                magicKingdomSection: "Sisa Item Kerajaan Sihir",
+                magicKingdomSection: "Item Kerajaan Sihir",
                 normalItemsSection: "Item Event Biasa",
-                magicKingdomShort: "Item Kerajaan Sihir",
-                normalItemsShort: "Item event biasa",
-                itemsDesc: "Kosongkan item yang tidak kamu punya. Energi hasil konversi tampil di bawah setiap kotak.",
-                potionTip: "Untuk jumlah ramuan yang besar, bisa ketik 500k atau 1.2M.",
+                itemsDesc: "Isi jumlah yang tersisa, kosongkan jika tidak ada.",
+                potionTip: "Jumlah ramuan besar bisa ditulis 500k atau 1.2M.",
                 subtotal: "Subtotal",
                 resetAll: "Hapus semua",
                 cleared: "Semua kolom dihapus",
@@ -2169,7 +2641,7 @@
                 redPotion: "Ramuan Merah",
                 bomb: "Bom",
                 cannon: "Meriam",
-                cookie: "Kue Jalan Setapak",
+                cookie: "Kue Setapak",
                 caveKey: "Kunci Gua",
                 wealthHammer: "Palu Kekayaan",
                 mergeLightning: "Petir Gabung",
@@ -2182,16 +2654,18 @@
                 lostPuzzle: "Puzzle Hilang",
                 stepsLabel: "Langkah",
                 demoAlt: "Letak energi dasar dan energi tambahan di dalam game",
-                decimalPlaceholder: "mis. 500k, 1.2M",
+                decimalPlaceholder: "mis. 500k",
                 playerTotalEnergy: "Total Energi",
-                nextGroupTitle: "Perkiraan Grup Minggu Depan",
+                nextGroupTitle: "Perkiraan grup minggu depan",
+                nextGroupShort: "Perkiraan grup",
                 breakdownTitle: "Sumber energi",
                 basePlusExtraEnergy: "Dasar + tambahan",
-                groupTableTitle: "Tabel grup (energi sebelum event baru)",
+                groupTableTitle: "Tabel grup",
+                groupTableNote: "Sisa energi sebelum event baru",
                 youAreHere: "Kamu",
                 topRange: "1M+",
                 viewResult: "Hasil",
-                emptyHint: "Mulai dari langkah 1 — hasil langsung diperbarui saat kamu mengetik.",
+                emptyHint: "Mulai dari langkah 1, hasil langsung diperbarui.",
                 nextNeed: (need, group) => `Tambah <strong>${need}</strong> energi untuk naik ke grup <strong>${group}</strong>`,
                 topReached: "Kamu sudah di grup tertinggi.",
                 noMatchingGroup: "Di antara rentang",
@@ -2199,32 +2673,30 @@
                 teamHint: "Ketuk tim untuk melihat",
                 close: "Tutup",
                 footer: (year) => `Copyright © ${year} 大佬群`,
-                disclaimer: "Alat tidak resmi buatan pemain, tidak berafiliasi dengan Coin Master atau Moon Active. Hasil hanya perkiraan."
+                disclaimer: "Alat tidak resmi buatan pemain, tidak terkait dengan Coin Master atau Moon Active. Hasil hanya perkiraan."
             },
             es: {
                 pageTitle: "Calculadora de energía de objetos de evento de Coin Master",
                 languageLabel: "Idioma",
-                appTitle: "Calculadora de energía de objetos de evento",
+                appTitle: "Calculadora de energía",
                 madeBy: "Hecho por 大佬群",
-                appSubtitle: "Convierte tus objetos de evento sobrantes en energía y estima en qué grupo estarás la próxima semana.",
-                stepChip1: "Energía base",
-                stepChip2: "Objetos sobrantes",
-                stepChip3: "Ver tu grupo",
+                appSubtitle: "Convierte objetos y estima tu próximo grupo semanal.",
+                stepChip1: "Energía",
+                stepChip2: "Objetos",
+                stepChip3: "Grupo",
                 baseEnergySection: "Energía base",
-                baseEnergyDesc: "Guíate por la imagen y escribe los dos números que aparecen en el juego.",
+                baseEnergyDesc: "Copia los dos números enteros del juego.",
+                showDemo: "Ejemplo",
                 baseEnergy: "Energía base",
                 extraEnergy: "Energía extra",
-                integerOnly: "Solo enteros",
                 energyUnit: "Energía",
-                magicKingdomSection: "Objetos sobrantes del Reino Mágico",
-                normalItemsSection: "Objetos de evento normales",
-                magicKingdomShort: "Reino Mágico",
-                normalItemsShort: "Objetos normales",
-                itemsDesc: "Deja en blanco los objetos que no tengas. Debajo de cada casilla verás la energía convertida.",
-                potionTip: "Si tienes muchas pociones, puedes escribir 500k o 1.2M.",
+                magicKingdomSection: "Reino Mágico",
+                normalItemsSection: "Eventos normales",
+                itemsDesc: "Indica cuántos te quedan; si no hay, déjalo vacío.",
+                potionTip: "Para muchas pociones, escribe 500k o 1.2M.",
                 subtotal: "Subtotal",
                 resetAll: "Borrar todo",
-                cleared: "Se borraron todos los campos",
+                cleared: "Todo borrado",
                 undo: "Deshacer",
                 bronzeKey: "Llave de bronce",
                 goldKey: "Llave de oro",
@@ -2245,49 +2717,49 @@
                 lostPuzzle: "Puzle perdido",
                 stepsLabel: "Pasos",
                 demoAlt: "Dónde aparecen la energía base y la energía extra en el juego",
-                decimalPlaceholder: "p. ej. 500k, 1.2M",
+                decimalPlaceholder: "Ej.: 500k",
                 playerTotalEnergy: "Energía total",
                 nextGroupTitle: "Grupo estimado la próxima semana",
-                breakdownTitle: "Origen de tu energía",
+                nextGroupShort: "Grupo est.",
+                breakdownTitle: "Origen de energía",
                 basePlusExtraEnergy: "Base + extra",
-                groupTableTitle: "Tabla de grupos (energía antes del nuevo evento)",
+                groupTableTitle: "Tabla de grupos",
+                groupTableNote: "Energía restante antes del nuevo evento",
                 youAreHere: "Tú",
-                topRange: "1M o más",
+                topRange: "1M+",
                 viewResult: "Resultado",
-                emptyHint: "Empieza por el paso 1: el resultado se actualiza mientras escribes.",
-                nextNeed: (need, group) => `Te faltan <strong>${need}</strong> de energía para el siguiente grupo <strong>${group}</strong>`,
+                emptyHint: "Empieza por el paso 1; el resultado se actualiza al instante.",
+                nextNeed: (need, group) => `Faltan <strong>${need}</strong> de energía para el grupo <strong>${group}</strong>`,
                 topReached: "Ya estás en el grupo más alto.",
                 noMatchingGroup: "Entre rangos",
                 gapNotice: (total) => `La energía total <strong>${total}</strong> queda entre dos rangos de la tabla.`,
                 teamHint: "Toca un equipo para verlo",
                 close: "Cerrar",
                 footer: (year) => `Copyright © ${year} 大佬群`,
-                disclaimer: "Herramienta no oficial hecha por jugadores, sin relación con Coin Master ni Moon Active. Los resultados son estimaciones."
+                disclaimer: "Herramienta no oficial hecha por jugadores, sin relación con Coin Master ni Moon Active. Resultados estimados."
             },
             pt: {
                 pageTitle: "Calculadora de energia de itens de evento do Coin Master",
                 languageLabel: "Idioma",
-                appTitle: "Calculadora de energia de itens de evento",
+                appTitle: "Calculadora de energia",
                 madeBy: "Feito por 大佬群",
-                appSubtitle: "Converta seus itens de evento restantes em energia e estime em qual grupo você ficará na próxima semana.",
-                stepChip1: "Energia base",
-                stepChip2: "Itens restantes",
-                stepChip3: "Ver seu grupo",
+                appSubtitle: "Converta itens e estime seu próximo grupo semanal.",
+                stepChip1: "Energia",
+                stepChip2: "Itens",
+                stepChip3: "Grupo",
                 baseEnergySection: "Energia base",
-                baseEnergyDesc: "Siga a imagem abaixo e digite os dois números mostrados no jogo.",
+                baseEnergyDesc: "Copie os dois números inteiros do jogo.",
+                showDemo: "Exemplo",
                 baseEnergy: "Energia base",
                 extraEnergy: "Energia extra",
-                integerOnly: "Só inteiros",
                 energyUnit: "Energia",
-                magicKingdomSection: "Itens restantes do Reino Mágico",
-                normalItemsSection: "Itens de evento comuns",
-                magicKingdomShort: "Reino Mágico",
-                normalItemsShort: "Itens comuns",
-                itemsDesc: "Deixe em branco os itens que você não tem. Abaixo de cada campo aparece a energia convertida.",
-                potionTip: "Para muitas poções, você pode digitar 500k ou 1.2M.",
+                magicKingdomSection: "Reino Mágico",
+                normalItemsSection: "Eventos comuns",
+                itemsDesc: "Indique quantos restam; se não tiver, deixe vazio.",
+                potionTip: "Para muitas poções, digite 500k ou 1.2M.",
                 subtotal: "Subtotal",
                 resetAll: "Limpar tudo",
-                cleared: "Todos os campos foram limpos",
+                cleared: "Tudo limpo",
                 undo: "Desfazer",
                 bronzeKey: "Chave de bronze",
                 goldKey: "Chave de ouro",
@@ -2304,28 +2776,30 @@
                 bossCoin: "Ficha do chefe",
                 farmCoin: "Moeda da fazenda",
                 avalancheCoin: "Ficha da avalanche",
-                lostPotion: "Poção Perdida",
-                lostPuzzle: "Quebra-cabeça Perdido",
+                lostPotion: "Poção perdida",
+                lostPuzzle: "Quebra-cabeça perdido",
                 stepsLabel: "Passos",
                 demoAlt: "Onde aparecem a energia base e a energia extra no jogo",
-                decimalPlaceholder: "ex.: 500k, 1.2M",
+                decimalPlaceholder: "Ex.: 500k",
                 playerTotalEnergy: "Energia total",
                 nextGroupTitle: "Grupo estimado na próxima semana",
-                breakdownTitle: "Origem da sua energia",
+                nextGroupShort: "Grupo est.",
+                breakdownTitle: "Origem da energia",
                 basePlusExtraEnergy: "Base + extra",
-                groupTableTitle: "Tabela de grupos (energia antes do novo evento)",
+                groupTableTitle: "Tabela de grupos",
+                groupTableNote: "Energia restante antes do novo evento",
                 youAreHere: "Você",
-                topRange: "1M ou mais",
+                topRange: "1M+",
                 viewResult: "Resultado",
-                emptyHint: "Comece pelo passo 1 — o resultado é atualizado enquanto você digita.",
-                nextNeed: (need, group) => `Faltam <strong>${need}</strong> de energia para o próximo grupo <strong>${group}</strong>`,
+                emptyHint: "Comece pelo passo 1; o resultado atualiza na hora.",
+                nextNeed: (need, group) => `Faltam <strong>${need}</strong> de energia para o grupo <strong>${group}</strong>`,
                 topReached: "Você já está no grupo mais alto.",
                 noMatchingGroup: "Entre faixas",
                 gapNotice: (total) => `A energia total <strong>${total}</strong> fica entre duas faixas da tabela.`,
                 teamHint: "Toque num time para ver",
                 close: "Fechar",
                 footer: (year) => `Copyright © ${year} 大佬群`,
-                disclaimer: "Ferramenta não oficial feita por jogadores, sem relação com Coin Master ou Moon Active. Os resultados são estimativas."
+                disclaimer: "Ferramenta não oficial feita por jogadores, sem relação com Coin Master ou Moon Active. Resultados estimados."
             }
         };
 
@@ -2417,7 +2891,7 @@
                         </span>
                     </label>
                     <input class="input" id="${item.id}" type="text" autocomplete="off" enterkeyhint="${enterKey}" ${inputAttrs} />
-                    <span class="item-conv num" id="${item.id}Conv">= 0</span>`;
+                    <span class="item-conv num">= <span id="${item.id}Conv">0</span><img class="bolt" src="images/energy.png" alt="" width="14" height="14"><span class="visually-hidden" data-i18n="energyUnit"></span></span>`;
                 containers[item.section].appendChild(tile);
             });
         }
@@ -2426,6 +2900,7 @@
         function applyI18n() {
             document.documentElement.lang = currentLang;
             document.title = t("pageTitle");
+            $("langCode").textContent = currentLang === "zh-Hant" ? "中文" : currentLang.toUpperCase();
 
             document.querySelectorAll("[data-i18n]").forEach(el => {
                 const value = t(el.getAttribute("data-i18n"));
@@ -2581,7 +3056,7 @@
                 else normalEventEnergy += energy;
 
                 $(`${item.id}Tile`).classList.toggle("has-value", count > 0);
-                $(`${item.id}Conv`).textContent = `= ${formatNumber(energy)} ${t("energyUnit")}`;
+                $(`${item.id}Conv`).textContent = formatNumber(energy);
             });
 
             return {
@@ -2718,7 +3193,9 @@
                     li.setAttribute("aria-current", "true");
                     const tag = document.createElement("span");
                     tag.className = "here";
-                    tag.textContent = t("youAreHere");
+                    const tagText = document.createElement("span");
+                    tagText.textContent = t("youAreHere");
+                    tag.appendChild(tagText);
                     li.appendChild(tag);
                 }
 
@@ -2822,6 +3299,48 @@
             observer.observe($("result"));
         }
 
+        // 範例圖（≤ 900px 才可收合）：第一次來先攤開，已經填過基礎能量的玩家直接收起
+        function bindDemo() {
+            const toggle = $("demoToggle");
+            const setOpen = open => {
+                toggle.setAttribute("aria-expanded", open);
+                $("demoBox").classList.toggle("is-collapsed", !open);
+            };
+            setOpen(!baseIds.some(id => $(id).value));
+            toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+        }
+
+        // 手機版：頂端步驟列標示目前看到的步驟（桌機的結果一直在旁邊，不標示）
+        function bindSteps() {
+            const links = [...$("steps").querySelectorAll("a")];
+            const mobile = matchMedia("(max-width: 900px)");
+            let queued = false;
+
+            const update = () => {
+                queued = false;
+                const line = Math.min(innerHeight * 0.4, 260);
+                const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+                let current = 0;
+                links.forEach((link, i) => {
+                    if (document.querySelector(link.hash).getBoundingClientRect().top <= line) current = i;
+                });
+                if (atEnd) current = links.length - 1;
+                links.forEach((link, i) => {
+                    if (mobile.matches && i === current) link.setAttribute("aria-current", "step");
+                    else link.removeAttribute("aria-current");
+                });
+            };
+            const queue = () => {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(update);
+            };
+
+            addEventListener("scroll", queue, { passive: true });
+            addEventListener("resize", queue);
+            update();
+        }
+
         /* ---------- 大佬群視窗 ---------- */
         const teams = [
             { name: "CM大佬群", src: "team-cm.webp" },
@@ -2904,7 +3423,9 @@
             bindInputs();
             bindMobileBar();
             bindTeams();
+            bindDemo();
             applyI18n();
+            bindSteps();
         });
     </script>
 </body>

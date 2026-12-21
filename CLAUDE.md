@@ -33,6 +33,7 @@ python -m http.server 5173
 - `groupRows`：分組區間（`min`/`max` 為閉區間）。`rangeLabel` 用於比對，不要翻譯；顯示用 `displayRange()`（最高組改用 `topRange` 翻譯）。
   注意區間之間有空隙（例如 4,901–4,999），落在空隙會顯示「不在區間內」並提示到下一組還差多少。
 - `translations`：`zh-Hant` / `en` / `vi` / `ja` / `ko` / `th` / `id` / `es` / `pt` 共九語。新增 UI 文字時每個語言都要加 key；
+  手機寬度有限，文案要短：步驟列、底部結果列（`nextGroupShort`、`viewResult`）與按鈕要能在一行內放下，說明文字以一行為目標；
   新增語言要同時改 `<select id="languageSelect">` 的 option 與 `LOCALE_MAP`（數字格式）。
   泰文沒有空格，標題等長字串在詞與詞之間插入零寬空格（`\u200b`）避免斷在字中間；
   靜態文字用 `data-i18n="key"`，placeholder 用 `data-i18n-placeholder`，圖片 alt 用 `data-i18n-alt`，`aria-label` 用 `data-i18n-aria-label`。缺 key 會 fallback 到繁中。
@@ -70,9 +71,16 @@ python -m http.server 5173
 - `--capsule`（膠囊藍）= 你累積的能量；`--gold` = 你的結果。
 
 - 版面順序對應使用流程：步驟 1 基礎能量 → 步驟 2 剩餘道具 → 步驟 3 結果（預估分組是最大的視覺焦點）。
-  頂部三個步驟是連結，會跳到對應區塊。
+  頂部三個步驟是連結，會跳到對應區塊；導覽列 `.steps-nav` 放在 `<header>` 外面，手機版才能一直吸附在頂端。
 - 桌機（> 900px）：左側輸入、右側 sticky 結果面板。
-- 手機（≤ 900px）：單欄；底部固定結果列（總能量 + 預估分組 + 「看結果」），結果區進入畫面時自動隱藏。
+- 手機（≤ 900px）：單欄，目標是**少滑動**（375px 寬約 2,000px 高，改版前約 3,150px）：
+  - 頂端吸附步驟列（`bindSteps()` 用 `aria-current` 標示目前步驟）；底部固定結果列（總能量 + 預估分組 + 「看結果」），結果區進入畫面時自動隱藏。
+    這兩個常駐元件的字級用 `min(rem, vw)` 封頂，放大文字時才不會被裁切。
+  - 道具一列一個（圖示｜名稱＋比例＋換算｜輸入框），用 `display: contents` + grid 重排，**DOM 與桌機的道具格相同**；
+    ≥ 約 750px 自動變兩欄。欄寬不足時由 `.panel` 的 container query 切換排法。不要改回兩欄小卡，長語言的名稱會換行。
+  - 結果區：分組與總能量並排，「還差多少」緊接在下，能量來源與分組表左右並排（`.result-col` 的 container query 控制窄欄樣式）。
+  - 範例圖可收合（`bindDemo()`）：沒填過基礎能量時攤開，填過就收起；桌機一直顯示。
+- 「清除全部」在步驟 1 標題右側，回訪玩家不用捲到底才能清掉上週的數字。
 - **一種顏色只代表一種意思**（HIG `color.md`）：
   - `--gold`：只用在「你的結果」（預估分組、目前所在組、進度條、主要動作按鈕）。例外：大佬群視窗選中的切換鈕與頁尾「大佬群」、標題署名徽章。
   - `--c-base` / `--c-magic` / `--c-normal`：三種能量來源。區塊加上 `src-base` / `src-magic` / `src-normal` class，
@@ -84,7 +92,7 @@ python -m http.server 5173
   `repeat(auto-fill, minmax(min(100%, Xrem), 1fr))`，文字放大時自動減少欄數。輸入框字級至少 16px（避免 iOS 自動放大）。
 - 觸控目標 ≥ 44px；placeholder 顏色用 `--placeholder`（≥ 4.5:1）。
 - 輸入會存在 `localStorage["calculatorInputs"]`（玩家切回遊戲看數字再回來，頁面被重新載入也不會遺失）。
-- 「清除全部」不跳確認視窗，改成清除後顯示 8 秒的「復原」列。
+- 「清除全部」不跳確認視窗，改成清除後在畫面底部浮出 8 秒的「復原」列（`.toast`）。
 - 修改後要在 375px 與 1280px 寬度、淺色與深色、200% 文字大小下實際檢查，確認沒有水平捲軸、
   越南文/泰文等長字串不會溢出。
 
