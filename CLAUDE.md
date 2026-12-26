@@ -37,6 +37,8 @@ python -m http.server 5173
   新增語言要同時改 `<select id="languageSelect">` 的 option 與 `LOCALE_MAP`（數字格式）。
   泰文沒有空格，標題等長字串在詞與詞之間插入零寬空格（`\u200b`）避免斷在字中間；
   靜態文字用 `data-i18n="key"`，placeholder 用 `data-i18n-placeholder`，圖片 alt 用 `data-i18n-alt`，`aria-label` 用 `data-i18n-aria-label`。缺 key 會 fallback 到繁中。
+- 語言與其他攻略站共用 `localStorage["coin999_lang"]`，只在使用者手動選語言時寫入；順序是 `?lang=` → `coin999_lang` → 舊 key `calculatorLanguage`（只讀不寫）→ 繁中。
+- 頁首最左的 `.home-link` 回到入口站 coin-schedule（同一個分頁），不可移除；頁首順序是首頁｜標題＋署名｜語言。
 - `calculateAll()`：每次輸入都重算總能量、小計、能量來源比例條、預估分組、下一組進度與分組對照表。
 - 計算精度：道具能量相加後才 `Math.floor`，加總順序依 `items` 陣列順序（與舊版逐項相加一致）。
   例外：`roundUp: true` 的道具先各自 `Math.ceil`（失落魔藥單數瓶無條件進位）。
