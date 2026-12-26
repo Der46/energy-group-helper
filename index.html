@@ -177,9 +177,9 @@
             max-width: 1180px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-columns: auto minmax(0, 1fr) auto;
             gap: 14px 20px;
-            align-items: start;
+            align-items: center;
         }
 
         .brand {
@@ -291,39 +291,115 @@
             text-wrap: pretty;
         }
 
-        .lang {
+        /* 頁首左右兩端：回首頁（coin-schedule）與語言，同一種膠囊外框 */
+        .home-link {
             display: flex;
             align-items: center;
-            gap: 8px;
-        }
-
-        .lang label {
-            font-size: 0.8125rem;
-            color: var(--muted);
-            white-space: nowrap;
-        }
-
-        .lang select {
-            font: inherit;
-            font-size: 0.875rem;
+            justify-content: center;
+            gap: 6px;
+            min-width: 44px;
             min-height: 44px;
-            padding: 6px 34px 6px 16px;
-            border-radius: var(--r-pill);
+            padding: 0 15px 0 12px;
             border: 1px solid var(--line-strong);
-            background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2356637a' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;
-            color: var(--ink);
-            appearance: none;
-            -webkit-appearance: none;
-            cursor: pointer;
+            border-radius: var(--r-pill);
+            background: var(--paper);
+            color: var(--ink-2);
+            font-size: 0.8125rem;
+            font-weight: 700;
+            white-space: nowrap;
+            text-decoration: none;
             transition: border-color 0.15s ease;
         }
 
-        .lang select:hover {
+        .home-link svg {
+            flex: none;
+            width: 19px;
+            height: 19px;
+        }
+
+        .home-link:hover,
+        .lang:hover {
             border-color: var(--muted);
         }
 
+        .lang {
+            position: relative;
+            transition: border-color 0.15s ease;
+            border: 1px solid var(--line-strong);
+            border-radius: var(--r-pill);
+            background: var(--paper);
+        }
+
+        .lang label {
+            position: absolute;
+            clip-path: inset(50%);
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
         .lang-code {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 42px;
+            padding: 0 14px 0 11px;
+            font-size: 0.8125rem;
+            white-space: nowrap;
+            font-weight: 700;
+            color: var(--ink-2);
+        }
+
+        .lang-code svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+        }
+
+        .lang select {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            font: inherit;
+            font-size: 1rem;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .lang:focus-within {
+            outline: 3px solid var(--focus);
+            outline-offset: 2px;
+        }
+
+        .lang-short {
             display: none;
+        }
+
+        /* 手機：首頁只留圖示，語言用簡稱 */
+        @media (max-width: 600px) {
+            .home-link {
+                padding: 0;
+            }
+
+            .home-link span {
+                position: absolute;
+                clip-path: inset(50%);
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+            }
+
+            .lang-full {
+                display: none;
+            }
+
+            .lang-short {
+                display: inline;
+            }
         }
 
         /* 步驟：真正的順序，可點擊跳到該區 */
@@ -1570,7 +1646,7 @@
                 gap: 8px;
             }
 
-            /* 標題＋署名｜語言 一列，說明文字在下方佔滿寬度 */
+            /* 首頁｜標題＋署名｜語言 一列，說明文字在下方佔滿寬度 */
             .brand {
                 display: contents;
             }
@@ -1584,14 +1660,14 @@
             }
 
             .title-row {
-                grid-column: 1;
-                gap: 6px 10px;
+                grid-column: 2;
+                gap: 4px 10px;
                 align-items: center;
                 align-self: center;
             }
 
             .brand h1 {
-                font-size: 1.1875rem;
+                font-size: clamp(1.0625rem, 5vw, 1.1875rem);
             }
 
             .teams-link.byline {
@@ -1605,56 +1681,6 @@
                 margin: 0;
                 font-size: 0.8125rem;
                 line-height: 1.4;
-            }
-
-            .lang {
-                position: relative;
-                align-self: start;
-                border: 1px solid var(--line-strong);
-                border-radius: var(--r-pill);
-                background: var(--paper);
-            }
-
-            .lang label {
-                position: absolute;
-                clip-path: inset(50%);
-                width: 1px;
-                height: 1px;
-                overflow: hidden;
-            }
-
-            .lang-code {
-                display: flex;
-                align-items: center;
-                gap: 5px;
-                min-height: 42px;
-                padding: 0 12px 0 10px;
-                font-size: 0.8125rem;
-                font-weight: 700;
-                color: var(--ink-2);
-            }
-
-            .lang-code svg {
-                width: 18px;
-                height: 18px;
-                fill: none;
-                stroke: currentColor;
-                stroke-width: 1.8;
-            }
-
-            .lang select {
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                padding: 0;
-                font-size: 1rem;
-                opacity: 0;
-            }
-
-            .lang:focus-within {
-                outline: 3px solid var(--focus);
-                outline-offset: 2px;
             }
 
             .steps-nav {
@@ -2009,6 +2035,11 @@
 
     <header class="topbar">
         <div class="topbar-inner">
+            <a class="home-link" href="https://der46.github.io/coin-schedule/">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
+                <span data-i18n="home">首頁</span>
+            </a>
+
             <div class="brand">
                 <img src="images/icon.svg" alt="" width="48" height="48" />
                 <div>
@@ -2027,7 +2058,8 @@
                 <label for="languageSelect" data-i18n="languageLabel">語言</label>
                 <span class="lang-code" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c5 5.4 5 12.6 0 18M12 3c-5 5.4-5 12.6 0 18" /></svg>
-                    <span id="langCode">中文</span>
+                    <span class="lang-full" id="langName">中文</span>
+                    <span class="lang-short" id="langCode">中文</span>
                 </span>
                 <select id="languageSelect">
                     <option value="zh-Hant">中文</option>
@@ -2294,6 +2326,7 @@
                 gapNotice: (total) => `總能量 <strong>${total}</strong> 落在兩個分組區間之間，沒有明確對應。`,
                 teamHint: "點選隊伍查看",
                 close: "關閉",
+                home: "首頁",
                 footer: (year) => `Copyright © ${year} 大佬群 製作`,
                 disclaimer: "玩家自製的非官方工具，與 Coin Master 及 Moon Active 無關，結果僅供參考。"
             },
@@ -2357,6 +2390,7 @@
                 gapNotice: (total) => `Total energy <strong>${total}</strong> falls between two ranges in the table.`,
                 teamHint: "Tap a team to view it",
                 close: "Close",
+                home: "Home",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Unofficial fan-made tool, not affiliated with Coin Master or Moon Active. Results are estimates."
             },
@@ -2420,6 +2454,7 @@
                 gapNotice: (total) => `Tổng năng lượng <strong>${total}</strong> nằm giữa hai khoảng trong bảng.`,
                 teamHint: "Chạm vào một đội để xem",
                 close: "Đóng",
+                home: "Trang chủ",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Công cụ không chính thức do người chơi làm, không liên quan đến Coin Master hay Moon Active. Kết quả chỉ để tham khảo."
             },
@@ -2483,6 +2518,7 @@
                 gapNotice: (total) => `合計 <strong>${total}</strong> は 2 つの範囲の間にあります。`,
                 teamHint: "チームをタップして表示",
                 close: "閉じる",
+                home: "ホーム",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "プレイヤー制作の非公式ツールです。Coin Master および Moon Active とは無関係で、結果は参考値です。"
             },
@@ -2546,6 +2582,7 @@
                 gapNotice: (total) => `총 에너지 <strong>${total}</strong>은(는) 두 범위 사이에 있습니다.`,
                 teamHint: "팀을 눌러 확인하세요",
                 close: "닫기",
+                home: "홈",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "플레이어가 만든 비공식 도구로, Coin Master 및 Moon Active와 무관합니다. 결과는 참고용입니다."
             },
@@ -2609,6 +2646,7 @@
                 gapNotice: (total) => `พลังงานรวม <strong>${total}</strong> อยู่ระหว่างสองช่วงในตาราง`,
                 teamHint: "แตะที่\u200bทีม\u200bเพื่อดู",
                 close: "ปิด",
+                home: "หน้าแรก",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "เครื่องมือ\u200bไม่เป็นทางการ\u200bโดยผู้เล่น \u200bไม่เกี่ยวข้อง\u200bกับ Coin Master หรือ Moon Active \u200bผลลัพธ์\u200bใช้\u200bอ้างอิง\u200bเท่านั้น"
             },
@@ -2672,6 +2710,7 @@
                 gapNotice: (total) => `Total energi <strong>${total}</strong> berada di antara dua rentang dalam tabel.`,
                 teamHint: "Ketuk tim untuk melihat",
                 close: "Tutup",
+                home: "Beranda",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Alat tidak resmi buatan pemain, tidak terkait dengan Coin Master atau Moon Active. Hasil hanya perkiraan."
             },
@@ -2735,6 +2774,7 @@
                 gapNotice: (total) => `La energía total <strong>${total}</strong> queda entre dos rangos de la tabla.`,
                 teamHint: "Toca un equipo para verlo",
                 close: "Cerrar",
+                home: "Inicio",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Herramienta no oficial hecha por jugadores, sin relación con Coin Master ni Moon Active. Resultados estimados."
             },
@@ -2798,16 +2838,30 @@
                 gapNotice: (total) => `A energia total <strong>${total}</strong> fica entre duas faixas da tabela.`,
                 teamHint: "Toque num time para ver",
                 close: "Fechar",
+                home: "Início",
                 footer: (year) => `Copyright © ${year} 大佬群`,
                 disclaimer: "Ferramenta não oficial feita por jogadores, sem relação com Coin Master ou Moon Active. Resultados estimados."
             }
         };
 
-        let currentLang = "zh-Hant";
-        try {
-            const saved = localStorage.getItem("calculatorLanguage");
-            if (saved && translations[saved]) currentLang = saved;
-        } catch (e) { /* storage unavailable */ }
+        // 語言與其他攻略站共用 coin999_lang；calculatorLanguage 是舊 key，只讀不寫
+        const LANG_KEY = "coin999_lang";
+
+        function matchLang(code) {
+            const value = String(code || "");
+            if (/^zh/i.test(value)) return "zh-Hant";
+            if (/^pt/i.test(value)) return "pt";
+            return Object.keys(translations).includes(value) ? value : null;
+        }
+
+        function storedLang(key) {
+            try { return matchLang(localStorage.getItem(key)); } catch (e) { return null; }
+        }
+
+        let currentLang = matchLang(new URLSearchParams(location.search).get("lang"))
+            || storedLang(LANG_KEY)
+            || storedLang("calculatorLanguage")
+            || "zh-Hant";
 
         // 分組區間：rangeLabel 用於比對（勿翻譯），min/max 為閉區間
         const groupRows = [
@@ -2900,6 +2954,8 @@
         function applyI18n() {
             document.documentElement.lang = currentLang;
             document.title = t("pageTitle");
+            $("languageSelect").value = currentLang;
+            $("langName").textContent = $("languageSelect").selectedOptions[0].textContent;
             $("langCode").textContent = currentLang === "zh-Hant" ? "中文" : currentLang.toUpperCase();
 
             document.querySelectorAll("[data-i18n]").forEach(el => {
@@ -3282,10 +3338,21 @@
 
         function bindLanguageSwitcher() {
             const select = $("languageSelect");
-            select.value = currentLang;
             select.addEventListener("change", () => {
                 currentLang = select.value;
-                try { localStorage.setItem("calculatorLanguage", currentLang); } catch (e) { /* ignore */ }
+                try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) { /* ignore */ }
+                // 拿掉 ?lang=，重新整理才不會蓋掉剛選的語言
+                const url = new URL(location.href);
+                url.searchParams.delete("lang");
+                history.replaceState(null, "", url);
+                applyI18n();
+            });
+
+            // 按上一頁回來時（bfcache），套用在其他站選的語言
+            addEventListener("pageshow", e => {
+                const lang = e.persisted && storedLang(LANG_KEY);
+                if (!lang || lang === currentLang) return;
+                currentLang = lang;
                 applyI18n();
             });
         }
