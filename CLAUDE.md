@@ -102,3 +102,8 @@ python -m http.server 5173
 
 - 介面文字預設繁體中文；commit 訊息沿用 `fix:` / `feat:` 等前綴。
 - 本工具為非官方玩家工具，頁尾免責聲明要保留。
+
+## 分享預覽圖與相關工具
+
+- `og.jpg`（1200×630）是貼到 LINE 時的預覽圖，由 `index.html` 的 `og:image` 引用；網址必須是完整網址。
+- 頁尾的「相關工具」由 coin-schedule 的 `tools.js` 產生（14 站共用）；要改顯示哪些工具，改那個檔案的 `related`。本機單獨預覽這個 repo 時不會出現。
